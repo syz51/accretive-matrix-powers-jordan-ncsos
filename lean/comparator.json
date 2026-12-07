@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Statement",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "AccretiveNCSOS.nilpotent_real_part_barrier",
+    "AccretiveNCSOS.shifted_quartic_spectral_bypass",
+    "AccretiveNCSOS.sextic_ncsos_23_48_exact_identity",
+    "AccretiveNCSOS.sextic_ncsos_23_48_inequality",
+    "AccretiveNCSOS.sextic_jordan_exact_c3star_inequality",
+    "AccretiveNCSOS.sextic_unsplit_23_48_dual_ceiling",
+    "AccretiveNCSOS.sextic_unsplit_23_48_sos_impossibility",
+    "AccretiveNCSOS.octic_ncsos_5_64_inequality",
+    "AccretiveNCSOS.octic_jordan_831_10000_inequality",
+    "AccretiveNCSOS.decic_unsplit_69_10000_inequality",
+    "AccretiveNCSOS.nilpotent_upper_ones_sharp_all_r",
+    "AccretiveNCSOS.shifted_quartic_sharpness_witness_psd",
+    "AccretiveNCSOS.sextic_c3star_2x2_sharpness_witness",
+    "AccretiveNCSOS.octic_2x2_lower_bound",
+    "AccretiveNCSOS.octic_3x3_matrix_upper_witness",
+    "AccretiveNCSOS.sextic_indefinite_U3_witness",
+    "AccretiveNCSOS.octic_indefinite_U4_witness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,20 @@
+# Theorem-to-Lean Declaration Map (`INDEX.md`)
+
+Complete 1-to-1 correspondence between the numbered results in [`paper/accretive-matrix-powers-jordan-ncsos.pdf`](../paper/accretive-matrix-powers-jordan-ncsos.pdf) and the **17 theorems** checked by [`comparator.json`](comparator.json) (`Statement.lean` vs. `Solution.lean`) across five independent Lean 4 kernels in three languages.
+
+## Comparator-Checked Specification (`comparator.json`, 17 theorems)
+
+| Printed Number | Paper Statement | Lean 4 Declaration(s) | Module |
+| :--- | :--- | :--- | :--- |
+| **Lemma 1** | All-order nilpotent real-part barrier ($`I + U + U^{\ast} \preceq r I`$) & upper-ones sharpness for every $`r \ge 1`$ | `AccretiveNCSOS.nilpotent_real_part_barrier`, `AccretiveNCSOS.nilpotent_upper_ones_sharp_all_r` | [`NilpotentBarrier.lean`](AccretiveNCSOS/NilpotentBarrier.lean), [`NCSOSWitnesses.lean`](AccretiveNCSOS/NCSOSWitnesses.lean) |
+| **Theorem 2** | Shifted quartic lower bound for semibounded $`A + cI \succeq 0`$ & zero-slack $`2 \times 2`$ attainment (exact LHS = RHS = $`1225/16`$) | `AccretiveNCSOS.shifted_quartic_spectral_bypass`, `AccretiveNCSOS.shifted_quartic_sharpness_witness_psd` | [`ShiftedQuartic.lean`](AccretiveNCSOS/ShiftedQuartic.lean), [`NCSOSWitnesses.lean`](AccretiveNCSOS/NCSOSWitnesses.lean) |
+| **Theorem 3(i)** | One-line four-square unsplit $`23/48`$ sextic NC-SOS identity & all-dimension inequality | `AccretiveNCSOS.sextic_ncsos_23_48_exact_identity`, `AccretiveNCSOS.sextic_ncsos_23_48_inequality` | [`SexticUnsplitNCSOS.lean`](AccretiveNCSOS/SexticUnsplitNCSOS.lean) |
+| **Theorem 3(ii)** | Full 13-word complex dual pseudo-moment PSD certificate ($`t_{R^3 B^2 R B^2} = 25/144`$) & formal weak-duality impossibility $`c \le 23/48`$ over all `List (Fin 13 → ℂ)` | `AccretiveNCSOS.sextic_unsplit_23_48_dual_ceiling`, `AccretiveNCSOS.sextic_unsplit_23_48_sos_impossibility` | [`SexticJordanC3Star.lean`](AccretiveNCSOS/SexticJordanC3Star.lean) |
+| **Theorem 3(iii)** | Exact sharp sextic Jordan-split constant $`c_3^{\ast} = (73 - 13\sqrt{13})/54`$ & $`2 \times 2`$ attainment | `AccretiveNCSOS.sextic_jordan_exact_c3star_inequality`, `AccretiveNCSOS.sextic_c3star_2x2_sharpness_witness` | [`SexticJordanC3Star.lean`](AccretiveNCSOS/SexticJordanC3Star.lean), [`NCSOSWitnesses.lean`](AccretiveNCSOS/NCSOSWitnesses.lean) |
+| **Theorem 4(i)** | All-dimension octic ($`5/64`$ unsplit, $`831/10000`$ Jordan-split) & decic ($`69/10000`$ unsplit) NC-SOS lower bounds | `AccretiveNCSOS.octic_ncsos_5_64_inequality`, `AccretiveNCSOS.octic_jordan_831_10000_inequality`, `AccretiveNCSOS.decic_unsplit_69_10000_inequality` | [`OcticUnsplitNCSOS.lean`](AccretiveNCSOS/OcticUnsplitNCSOS.lean), [`OcticJordanNCSOS.lean`](AccretiveNCSOS/OcticJordanNCSOS.lean), [`DecicUnsplitNCSOS.lean`](AccretiveNCSOS/DecicUnsplitNCSOS.lean) |
+| **Theorem 4(ii)** | Unconditional strict $`n = 3 < n = 2`$ octic dimension drop ($`> 877/10000`$ for all nonzero $`2 \times 2`$ PSD $`A`$ and arbitrary Hermitian $`B`$ vs. $`< 832/10000`$ on explicit $`3 \times 3`$ witness) | `AccretiveNCSOS.octic_2x2_lower_bound`, `AccretiveNCSOS.octic_3x3_matrix_upper_witness` | [`Octic2x2UnconstrainedSOS.lean`](AccretiveNCSOS/Octic2x2UnconstrainedSOS.lean), [`NCSOSWitnesses.lean`](AccretiveNCSOS/NCSOSWitnesses.lean) |
+| **Theorem 4(iii)** | Indefinite nilpotent $`U_3, U_4`$ counterexamples proving $`A \succeq 0`$ is indispensable ($`\mathrm{Re}\,\mathrm{tr}(A^6) = 33/32`$, $`\mathrm{Re}\,\mathrm{tr}(A^8) = 1641/64`$) | `AccretiveNCSOS.sextic_indefinite_U3_witness`, `AccretiveNCSOS.octic_indefinite_U4_witness` | [`NCSOSWitnesses.lean`](AccretiveNCSOS/NCSOSWitnesses.lean) |
+
+## Elementary Wrapper-Free Showcase (`Headline.lean`)
+
+In addition to the 17 comparator-checked theorems above, [`Headline.lean`](Headline.lean) proves four self-contained flagship corollaries (`elementary_shifted_quartic`, `elementary_sextic_jordan_exact_c3star`, `elementary_octic_jordan_and_decic_unsplit`, `elementary_nilpotent_barrier_all_r`) stated exclusively in raw Mathlib expressions with zero custom definitions from `Defs.lean`.

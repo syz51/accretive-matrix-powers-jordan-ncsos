@@ -1,0 +1,449 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=0.92in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Accretive Matrix Powers, Nilpotent Real-Part Barriers, and Jordan-Split Noncommutative Sum-of-Squares Inequalities},
+  pdfauthor={Yizhe Sun},
+  pdfsubject={Accretive matrices, Frobenius norm inequalities, nilpotent matrices, noncommutative sum-of-squares, Jordan decomposition, semidefinite programming, Lean 4 formal verification},
+]{hyperref}
+\emergencystretch=2em
+\allowdisplaybreaks
+\raggedbottom
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RePart}{\mathrm{Re}\,}
+\newcommand{\ImPart}{\mathrm{Im}\,}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\Mat}[1]{M_{#1}(\C)}
+\newcommand{\Herm}[1]{\mathcal{H}_{#1}}
+\newcommand{\PSD}[1]{\mathcal{H}_{#1}^{+}}
+
+\title[Accretive Matrix Powers \& Jordan-Split NC-SOS]{Accretive Matrix Powers, Nilpotent Real-Part Barriers, and Jordan-Split Noncommutative Sum-of-Squares Inequalities}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{December 8, 2026}
+\thanks{Code, Lean~4 formalization, and scripts: \href{https://github.com/syz51/accretive-matrix-powers-jordan-ncsos}{\texttt{github.com/syz51/accretive-matrix-powers-jordan-ncsos}}. Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24947344}{\texttt{10.5281/zenodo.24947344}}.}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \vspace{-0.55em}%
+  \begin{center}\normalfont\footnotesize\href{mailto:syzroy@gmail.com}{\texttt{syzroy@gmail.com}}\end{center}%
+  \vspace{-0.55em}%
+}
+\makeatother
+
+\subjclass[2020]{Primary 15A45, 90C22; Secondary 47A63, 46L07, 68V20}
+\keywords{Accretive matrices, Frobenius norm, nilpotent matrices, noncommutative sum-of-squares, Jordan decomposition, semidefinite programming, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+For an accretive matrix $T = A + iB$ ($A \succeq 0$, $B = B^*$), the Fan--Hoffman inequality and direct trace expansion yield $\lVert (A + iB)^r \rVert_F^2 \ge \RePart\tr(A^{2r})$ at $r = 1, 2$, whereas for $r \ge 3$ this lower bound fails even for $2 \times 2$ matrices. We investigate the angle-free, dimension-free Frobenius stability constants $c_r^* := \inf_{n \ge 1} \inf_{A \in \PSD{n} \setminus \{0\},\, B \in \Herm{n}} \lVert (A + iB)^r \rVert_F^2 / \RePart\tr(A^{2r})$. For semibounded real parts $A \succeq -cI$, we prove an all-order nilpotent real-part barrier ($I + U + U^* \preceq rI$ whenever $U^r = 0$ and $I + U + U^* \succeq 0$) together with a sharp shifted quartic lower bound at $r = 2$. At $r = 3$, a four-square unsplit noncommutative sum-of-squares (NC-SOS) identity gives $c_3^* \ge \frac{23}{48}$, and a full $13 \times 13$ complex dual pseudo-moment certificate proves $\frac{23}{48}$ is the exact unsplit degree-$6$ NC-SOS ceiling. Spectral Jordan splitting $B = P - M$ ($P, M \succeq 0$, $PM = MP = 0$) breaks this barrier to establish the sharp sextic constant $c_3^* = \frac{73 - 13\sqrt{13}}{54}$ and a tight all-dimension octic bound $\frac{831}{10000}$. We further certify a near-sharp unsplit decic bound $\frac{69}{10000}$ and an unconditional $n = 3$ versus $n = 2$ octic dimension drop via a $2 \times 2$ polynomial SOS and an explicit $3 \times 3$ witness. Every numbered result is formally verified in Lean~4 directly from standard Mathlib definitions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A complex matrix $T \in \Mat{n}$ is called \emph{accretive} if its Hermitian (real) part $A := \frac{1}{2}(T + T^*)$ is positive semidefinite ($A \succeq 0$), so that $T = A + iB$ with $A \in \PSD{n}$ and $B := \frac{1}{2i}(T - T^*) \in \Herm{n}$~\cite{HornJohnson1991,Kato1995}.
+Accretive and dissipative operators govern stability of non-Hermitian perturbations, evolution semigroups, and numerical-range estimates in matrix analysis~\cite{Bhatia1997,Kato1995}.
+A classical baseline comparing an accretive matrix $T = A + iB$ with its real part is the Fan--Hoffman singular-value inequality $\lambda_j(A) \le s_j(A + iB)$ for all $1 \le j \le n$~\cite{FanHoffman1955,Bhatia1997} (which reads $s_j(A) \le s_j(A + iB)$ because $A \succeq 0$); in the Frobenius norm, $\lVert A + iB \rVert_F^2 = \lVert A \rVert_F^2 + \lVert B \rVert_F^2 \ge \lVert A \rVert_F^2$ holds identically for all Hermitian $A, B \in \Herm{n}$.
+In the opposite direction, reverse singular-value and norm inequalities for \emph{sector matrices}---those whose numerical range lies in the sector $S_\alpha = \{z \in \C : \RePart z > 0,\, \lvert \ImPart z \rvert \le (\RePart z)\tan\alpha\}$ with semi-angle $\alpha \in [0, \frac{\pi}{2})$---include the upper bound $s_j(T) \le \sec^2(\alpha)\,\lambda_j(A)$ of Drury and Lin~\cite{DruryLin2014}, together with principal-power and unitarily invariant norm extensions by Drury~\cite{Drury2015} and Lin~\cite{Lin2016}, all involving secant factors that diverge as $\alpha \to \frac{\pi}{2}$.
+
+What happens to \emph{lower bounds} on the Frobenius norm of higher powers $T^r = (A + iB)^r$ when $B \in \Herm{n}$ is completely unconstrained and $A \in \PSD{n}$ may be singular (so no finite sector angle $\alpha < \frac{\pi}{2}$ exists)?
+At $r = 2$, direct trace expansion shows that the Fan--Hoffman baseline still survives for every accretive matrix:
+\begin{equation}\label{eq:r2-baseline}
+  \lVert (A + iB)^2 \rVert_F^2
+  = \tr(A^4) + \tr(B^4) + 2\,\tr(ABAB)
+  = \lVert A^2 \rVert_F^2 + \lVert B^2 \rVert_F^2 + 2\,\lVert A^{1/2} B A^{1/2} \rVert_F^2
+  \ge \lVert A^2 \rVert_F^2,
+\end{equation}
+because $A \succeq 0$ forces $\tr(ABAB) = \lVert A^{1/2} B A^{1/2} \rVert_F^2 \ge 0$.
+At $r \ge 3$, however, this baseline collapses sharply: noncommuting imaginary perturbations $iB$ can cancel a substantial fraction of $\lVert A^r \rVert_F^2$ even for $2 \times 2$ rank-$1$ accretive matrices (for instance, at $r = 3$, taking $A = \diag(1, 0)$ and $B = \sqrt{(\sqrt{13}-1)/6}\,\sigma_x$ drops $\lVert (A + iB)^3 \rVert_F^2 / \lVert A^3 \rVert_F^2$ from $1$ to $\frac{73 - 13\sqrt{13}}{54} \approx 0.48385$).
+Motivated both by this stability collapse for accretive powers and by recent comparisons between symmetric powers of noncommuting matrix sums and decoupled trace counterparts~\cite{KumarMeka2026}, we study the angle-free, dimension-dependent and dimension-free Frobenius stability constants
+\begin{equation}\label{eq:cr-def}
+  c_r^*(n) \;:=\; \inf_{\substack{A \in \PSD{n} \setminus \{0\} \\ B \in \Herm{n}}} \frac{\lVert (A + iB)^r \rVert_F^2}{\RePart\tr(A^{2r})},
+  \qquad
+  c_r^* \;:=\; \inf_{n \ge 1} c_r^*(n)
+  \qquad (r \ge 3),
+\end{equation}
+using tracial noncommutative sum-of-squares (NC-SOS) optimization~\cite{KlepPovh2016,BurgdorfKlepPovh2016} together with spectral Jordan splitting $B = P - M$ ($P, M \in \PSD{n}$, $PM = MP = 0$).
+
+\subsection*{Notation}
+Throughout, $\Mat{n}$ is the algebra of $n \times n$ complex matrices with identity $I = I_n$, conjugate transpose $M^*$, trace $\tr(M)$, and squared Frobenius norm $\lVert M \rVert_F^2 := \RePart\tr(M^* M)$.
+We write $\Herm{n}$ for Hermitian matrices, $\PSD{n}$ for positive semidefinite (PSD) matrices ($A \succeq 0$), $X \preceq Y$ for the Loewner order ($Y - X \succeq 0$), and $A^{1/2} \in \PSD{n}$ for the unique PSD square root of $A \in \PSD{n}$.
+For $H \in \Herm{n}$ and $M \in \Mat{n}$, $\lambda_1(H) \ge \dots \ge \lambda_n(H)$ and $s_1(M) \ge \dots \ge s_n(M)$ denote their eigenvalues and singular values in nonincreasing order (counted with multiplicity); note that $\RePart\tr(A^{2r}) = \tr(A^{2r}) = \lVert A^r \rVert_F^2$ for every $A \in \Herm{n}$ and $r \ge 1$.
+Standard matrix units are $E_{ij} \in \Mat{n}$, $\mathbf{1} = (1, \dots, 1)^\top \in \C^n$ is the all-ones vector, and $\sigma_x = \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$ is the Pauli $x$-matrix.
+
+\subsection*{Summary of Main Results}
+Our first two results govern matrices with semibounded real part $A + cI \succeq 0$, pairing an all-order nilpotent real-part threshold with a sharp shifted quartic lower bound at $r = 2$.
+
+\begin{lemma}[All-Order Nilpotent Real-Part Barrier]\label{lem:nilpotent-barrier}
+Let $n, r \ge 1$. For every $U \in \Mat{n}$ satisfying $U^r = 0$ and $I + U + U^* \succeq 0$, one has
+\[
+  I + U + U^* \;\preceq\; r I.
+\]
+Moreover, for every $r \ge 1$, the strictly upper-triangular all-ones matrix $U_r \in \Mat{r}$ with entries $(U_r)_{ij} = 1$ for $i < j$ and $0$ otherwise satisfies $U_r^r = 0$, $I + U_r + U_r^* \succeq 0$, and $(I + U_r + U_r^*)\mathbf{1} = r\mathbf{1}$, attaining the upper bound $r$ in top eigenvalue.
+\end{lemma}
+
+Scaling Lemma~\ref{lem:nilpotent-barrier} shows that any $r$-nilpotent matrix $U = A + iB$ with $A + cI \succeq 0$ ($c > 0$) obeys $\lambda_1(A) \le (r - 1)c$, attained by $2c\,U_r$, which destroys any positive homogeneous ratio bound $\lVert (A + iB)^r \rVert_F^2 \ge \gamma\,\RePart\tr(A^{2r})$ for every $r \ge 2$ once $c > 0$. At $r = 2$, however, a sharp additive shift still controls $\lVert (A + iB)^2 \rVert_F^2$ from below once the positive eigenvalues of $A$ exceed the scale of $c$.
+
+\begin{theorem}[Shifted Quartic Lower Bound for Semibounded $A$]\label{thm:shifted-quartic}
+For every $n \ge 1$, all $A, B \in \Herm{n}$, and every $c \in \R$ with $A + cI \succeq 0$,
+\[
+  \sum_{j=1}^n \lambda_j(A)^4 - 2c^2 \sum_{j=1}^n \max(\lambda_j(A), 0)^2 \;\le\; \lVert (A + iB)^2 \rVert_F^2.
+\]
+Equality is attained with zero slack at $n = 2$ by $A = \diag(3, -\frac{1}{2})$, $B = \sqrt{\frac{3}{2}}\,\sigma_x$, and $c = \frac{1}{2}$, where both sides equal $\frac{1225}{16}$.
+\end{theorem}
+
+Turning to accretive matrices ($A \in \PSD{n}$, $B \in \Herm{n}$) at degree $r = 3$, our main structural result shows that the standard unsplit degree-$6$ NC-SOS relaxation hits an exact wall strictly below $c_3^*$, and that spectral Jordan splitting $B = P - M$ closes the gap completely.
+Throughout Theorem~\ref{thm:sextic}, we assign weights $w(R) = 1$ and $w(B) = 2$ in the free $*$-algebra $\C\langle R, B \rangle$ ($R^* = R$, $B^* = B$, representing $A = R^2$), so that $\lVert (R^2 + iB)^3 \rVert_F^2 - c\,\RePart\tr(R^{12})$ is weighted-homogeneous of degree $12$ and the full degree-$6$ monomial basis consists of all $13$ weight-$6$ words in $\{R, B\}$.
+
+\begin{theorem}[Sharp Sextic Constant and Exact Unsplit $\frac{23}{48}$ NC-SOS Ceiling]\label{thm:sextic}
+Let $c_3^* := \frac{73 - 13\sqrt{13}}{54} \approx 0.4838487670$, so that $\frac{23}{48} < c_3^*$.
+\begin{enumerate}
+  \item[\textup{(i)}] \textup{(One-line unsplit $\frac{23}{48}$ identity.)} For every $n \ge 1$ and all $R, B \in \Herm{n}$ with $A := R^2$,
+  \begin{align}\label{eq:23-48}
+    48\,\lVert (A + iB)^3 \rVert_F^2
+    &\;=\; 23\,\RePart\tr(A^6) + \lVert 5 A^3 - 12 R B^2 R \rVert_F^2
+     + 12\,\lVert A^2 B + B A^2 - 2 A B A - 2 B^3 \rVert_F^2 \nonumber\\
+    &\quad + 72\,\lVert A B A \rVert_F^2 + 192\,\lVert A R B R \rVert_F^2.
+  \end{align}
+  Consequently, $\frac{23}{48}\,\RePart\tr(A^6) \le \lVert (A + iB)^3 \rVert_F^2$ for every $A \in \PSD{n}$ and $B \in \Herm{n}$.
+  \item[\textup{(ii)}] \textup{(Full $13$-word complex unsplit dual ceiling.)} No finite sum of squares $\sum_{m=1}^k p_m^* p_m$ of arbitrary complex linear combinations $p_m \in \C\langle R, B \rangle$ of the $13$ weight-$6$ words in $(R, B)$ whose formal $\RePart\tr$ expansion matches $\lVert (R^2 + iB)^3 \rVert_F^2 - c\,\RePart\tr(R^{12})$ on every weight-$12$ cyclic-reversal word class can certify $c > \frac{23}{48}$. In particular, $\frac{23}{48}$ is the exact ceiling of the unsplit degree-$6$ tracial NC-SOS relaxation.
+  \item[\textup{(iii)}] \textup{(Exact Jordan-split sharp bound.)} For every $n \ge 1$, every $A \in \PSD{n}$, and every $B \in \Herm{n}$,
+  \[
+    c_3^*\,\RePart\tr(A^6) \;\le\; \lVert (A + iB)^3 \rVert_F^2.
+  \]
+  Equality is attained at $n = 2$ by $A = \diag(1, 0)$ and $B = \sqrt{(\sqrt{13}-1)/6}\,\sigma_x$ (so $c_3^*(2) = c_3^* = \frac{73 - 13\sqrt{13}}{54}$).
+\end{enumerate}
+\end{theorem}
+
+Finally, extending the unsplit and Jordan-split hierarchies to $r = 4, 5$ yields a tight all-dimension octic lower bound, a near-sharp decic lower bound, and a genuine dimension-dependence phenomenon: unlike $r = 3$ (where $c_3^* = c_3^*(2)$ is achieved on $2 \times 2$ matrices), at $r = 4$ the optimal constant drops strictly from $n = 2$ to $n = 3$.
+
+\begin{theorem}[Octic and Decic NC-SOS Bounds, $n = 3 < 2$ Dimension Drop, and $A \succeq 0$ Necessity]\label{thm:octic-decic}
+Let $n \ge 1$.
+\begin{enumerate}
+  \item[\textup{(i)}] \textup{(All-dimension octic and decic lower bounds.)} Note that $\frac{5}{64} < \frac{831}{10000}$. For every $A \in \PSD{n}$ and $B \in \Herm{n}$,
+  \begin{align*}
+    \frac{5}{64}\,\RePart\tr(A^8) &\;\le\; \lVert (A + iB)^4 \rVert_F^2,
+    \qquad
+    \frac{831}{10000}\,\RePart\tr(A^8) \;\le\; \lVert (A + iB)^4 \rVert_F^2, \\
+    \frac{69}{10000}\,\RePart\tr(A^{10}) &\;\le\; \lVert (A + iB)^5 \rVert_F^2.
+  \end{align*}
+  \item[\textup{(ii)}] \textup{(Unconditional strict $n = 3 < n = 2$ octic separation.)} Every nonzero $A \in \PSD{2}$ and every $B \in \Herm{2}$ satisfy
+  \[
+    \frac{877}{10000}\,\RePart\tr(A^8) \;<\; \lVert (A + iB)^4 \rVert_F^2,
+  \]
+  whereas the explicit $3 \times 3$ pair $A = E_{11} \in \PSD{3}$ and $B = \sqrt{\frac{416}{1000}}(E_{12} + E_{21}) + \sqrt{\frac{73}{1000}}(E_{23} + E_{32}) \in \Herm{3}$ (which also obeys $\tr(B) = \tr(AB) = 0$) satisfies
+  \[
+    \lVert (A + iB)^4 \rVert_F^2 \;<\; \frac{832}{10000}\,\RePart\tr(A^8).
+  \]
+  In particular, $\frac{831}{10000} \le c_4^* \le c_4^*(3) < \frac{832}{10000} < \frac{877}{10000} \le c_4^*(2)$.
+  \item[\textup{(iii)}] \textup{(Indispensability of $A \succeq 0$ for $r = 3, 4$.)} Decomposing the $r$-nilpotent upper-ones matrix $U_r$ ($r = 3, 4$) into Hermitian parts $A = \frac{1}{2}(U_r + U_r^*)$ and $B = \frac{1}{2i}(U_r - U_r^*)$ yields $A + iB = U_r$ and $\lVert (A + iB)^r \rVert_F^2 = 0$, while $\RePart\tr(A^6) = \frac{33}{32} > 0$ at $r = 3$ and $\RePart\tr(A^8) = \frac{1641}{64} > 0$ at $r = 4$.
+\end{enumerate}
+\end{theorem}
+
+The LaTeX source, complete Lean~4 formalization, and $60$-digit FLINT/SymPy verification suite are archived at
+\href{https://github.com/syz51/accretive-matrix-powers-jordan-ncsos}{\nolinkurl{github.com/syz51/accretive-matrix-powers-jordan-ncsos}}
+with Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24947344}{\nolinkurl{10.5281/zenodo.24947344}}.
+This paper is the third of three focused, journal-ready manuscripts separated from the author's archival compendium
+(\href{https://doi.org/10.5281/zenodo.24864983}{\nolinkurl{10.5281/zenodo.24864983}}; Palomar Registry
+\href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000007\&version=1}{\nolinkurl{PALOMAR-2026-12-06-000007}}),
+alongside companion repositories on \href{https://github.com/syz51/matrix-multinomial-schatten-majorization}{matrix multinomial and Schatten parallelogram inequalities}
+and \href{https://github.com/syz51/zhang-binomial-majorization-obstruction}{Zhang's binomial majorization problem}.
+Relative to Section~5 of that compendium, the present paper supplies the accretive/sectorial literature context, corrects minor statement edge cases at $A = 0$ and in the Jordan-splitting example, and upgrades Theorem~\ref{thm:sextic}(ii) to an exact, fully formalized $13 \times 13$ complex dual proof over all $13$ weight-$6$ words in $(R, B)$.
+
+\section{Nilpotent Real-Part Barrier and Shifted Quartic Lower Bound}\label{sec:quartic}
+
+We begin with the block-positivity argument establishing Lemma~\ref{lem:nilpotent-barrier} and the spectral-block completion-of-squares proof of Theorem~\ref{thm:shifted-quartic}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:nilpotent-barrier}]
+Set $H := I + U + U^* \succeq 0$, and form the nested kernel flag $V_k := \ker(U^k)$ ($0 = V_0 \subseteq V_1 \subseteq \dots \subseteq V_r = \C^n$) with orthogonal increments $W_k := V_k \cap V_{k-1}^\perp$ ($1 \le k \le r$) and orthogonal projections $P_k$ onto $W_k$.
+Since $U(V_k) \subseteq V_{k-1}$, the operator $U$ is strictly block upper triangular with respect to $\C^n = \bigoplus_{k=1}^r W_k$, so $P_k U P_k = 0$ and hence $P_k H P_k = P_k$ for every $1 \le k \le r$.
+Writing any vector $v \in \C^n$ as $v = \sum_{k=1}^r v_k$ with $v_k := P_k v \in W_k$ and applying Cauchy--Schwarz to the $r$ vectors $H^{1/2} v_k$, we obtain
+\[
+  \langle v, H v \rangle
+  \;=\; \left\lVert H^{1/2} \sum_{k=1}^r v_k \right\rVert^2
+  \;\le\; r \sum_{k=1}^r \lVert H^{1/2} v_k \rVert^2
+  \;=\; r \sum_{k=1}^r \langle v_k, H v_k \rangle
+  \;=\; r \sum_{k=1}^r \lVert v_k \rVert^2
+  \;=\; r \lVert v \rVert^2,
+\]
+so $rI - H \succeq 0$.
+For $U_r \in \Mat{r}$, induction on $k \ge 0$ shows $(U_r^k)_{ij} = 0$ whenever $j < i + k$, whence $U_r^r = 0$.
+Moreover, $I + U_r + U_r^* = \mathbf{1}\mathbf{1}^* \succeq 0$, which satisfies $(I + U_r + U_r^*)\mathbf{1} = r\mathbf{1}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shifted-quartic}]
+Choose a unitary matrix $U \in \Mat{n}$ such that $U^* A U = \diag(\lambda_1, \dots, \lambda_n)$ with $\lambda_j \ge -c$, and set $\widetilde{B} := U^* B U = (b_{jk})$.
+Expanding $(A + iB)^2 = (A^2 - B^2) + i(AB + BA)$ and using $\tr(A^2 B^2) = \tr(B^2 A^2)$ yields the exact trace identity
+\[
+  \lVert (A + iB)^2 \rVert_F^2
+  \;=\; \tr(A^4) + \tr(B^4) + 2\,\tr(ABAB)
+  \;=\; \sum_{j=1}^n \lambda_j^4 + \tr(\widetilde{B}^4) + 2 \sum_{j,k=1}^n \lambda_j \lambda_k \lvert b_{jk} \rvert^2.
+\]
+Partition $\{1, \dots, n\}$ into $I_+ := \{j : \lambda_j > 0\}$ and $I_- := \{j : \lambda_j \le 0\}$, so $-c \le \lambda_j \le 0$ for all $j \in I_-$ (note that when $c < 0$, $A \succeq -cI \succ 0$ forces $I_- = \emptyset$ and all cross sums below vanish vacuously).
+The diagonal blocks $(I_+, I_+)$ and $(I_-, I_-)$ of $2\sum_{j,k} \lambda_j \lambda_k \lvert b_{jk} \rvert^2$ are nonnegative, while the cross terms satisfy
+\[
+  2 \sum_{j \in I_+,\, k \in I_-} (\lambda_j \lambda_k + \lambda_k \lambda_j)\,\lvert b_{jk} \rvert^2
+  \;\ge\; -4c \sum_{j \in I_+,\, k \in I_-} \lambda_j \lvert b_{jk} \rvert^2.
+\]
+Partitioning $\widetilde{B}$ into blocks $B_{++}, B_{+-}, B_{-+}, B_{--}$ along $I_+ \sqcup I_-$ and setting $M := B_{+-} B_{+-}^* \succeq 0$ and $N := B_{+-}^* B_{+-} \succeq 0$, we have $(\widetilde{B}^2)_{++} = B_{++}^2 + M \succeq M \succeq 0$ and $(\widetilde{B}^2)_{--} = B_{--}^2 + N \succeq N \succeq 0$; dropping the off-diagonal blocks of $\widetilde{B}^2$ and using $\tr(M^2) = \tr(N^2)$ gives
+\[
+  \tr(\widetilde{B}^4)
+  \;\ge\; \tr\!\bigl((\widetilde{B}^2)_{++}^2\bigr) + \tr\!\bigl((\widetilde{B}^2)_{--}^2\bigr)
+  \;\ge\; \tr(M^2) + \tr(N^2)
+  \;=\; 2\,\tr(M^2)
+  \;\ge\; 2 \sum_{j \in I_+} \Bigl(\sum_{k \in I_-} \lvert b_{jk} \rvert^2\Bigr)^2,
+\]
+where the final step drops the off-diagonal entries of $M$.
+Writing $s_j := \sum_{k \in I_-} \lvert b_{jk} \rvert^2 \ge 0$ for each $j \in I_+$ and completing the square $2 s_j^2 - 4c\lambda_j s_j = 2(s_j - c\lambda_j)^2 - 2c^2 \lambda_j^2 \ge -2c^2 \lambda_j^2$ gives
+\[
+  \lVert (A + iB)^2 \rVert_F^2 \;\ge\; \sum_{j=1}^n \lambda_j^4 - 2c^2 \sum_{j \in I_+} \lambda_j^2
+  \;=\; \sum_{j=1}^n \lambda_j(A)^4 - 2c^2 \sum_{j=1}^n \max(\lambda_j(A), 0)^2.
+\]
+At $A = \diag(3, -\frac{1}{2})$, $B = \sqrt{\frac{3}{2}}\,\sigma_x$, and $c = \frac{1}{2}$, we have $A + \frac{1}{2}I = \diag(\frac{7}{2}, 0) \succeq 0$, $s_1 = \frac{3}{2} = c \lambda_1$, and direct $2 \times 2$ multiplication confirms that both sides equal $3^4 + (-\frac{1}{2})^4 - 2(\frac{1}{2})^2 3^2 = \frac{1225}{16}$.
+\end{proof}
+
+Notice how Lemma~\ref{lem:nilpotent-barrier} and Theorem~\ref{thm:shifted-quartic} fit together: for every $r \ge 2$, the nilpotent matrix $U_r = A + iB$ has $A + \frac{1}{2}I = \frac{1}{2}\mathbf{1}\mathbf{1}^* \succeq 0$ and $(A + iB)^r = 0$, proving that accretivity $A \succeq 0$ is indispensable for any positive homogeneous ratio bound $\lVert (A + iB)^r \rVert_F^2 \ge \gamma\,\RePart\tr(A^{2r})$ (even at $r = 2$, where $U_2$ gives $A = \frac{1}{2}\sigma_x$, $\RePart\tr(A^4) = \frac{1}{8} > 0$, and zero left-hand side in Theorem~\ref{thm:shifted-quartic}).
+At $r = 2$, Theorem~\ref{thm:shifted-quartic} recovers a strictly positive shifted lower bound whenever $A \neq 0$ and every positive eigenvalue of $A$ exceeds $\sqrt{2}\,\lvert c \rvert$ (and reduces to~\eqref{eq:r2-baseline} at $c = 0$), whereas Lemma~\ref{lem:nilpotent-barrier} shows that the nilpotent real-part threshold $\lambda_1(A) \le (r - 1)c$ grows linearly with $r$.
+
+\section{The Sextic Unsplit Wall and Exact Jordan-Split Solution}\label{sec:sextic}
+
+At $r = 3$, expanding $(A + iB)^3 = X + iY$ with Hermitian parts $X := A^3 - AB^2 - BAB - B^2 A$ and $Y := A^2 B + ABA + BA^2 - B^3$ yields $\lVert (A + iB)^3 \rVert_F^2 = \tr(X^2) + \tr(Y^2)$.
+Collecting cyclic-reversal word orbits in $(A, B)$ gives the $8$-orbit trace expansion
+\begin{align}\label{eq:sextic-expansion}
+  \lVert (A + iB)^3 \rVert_F^2
+  &\;=\; \RePart\tr\bigl(A^6 - 2 A^4 B^2 + 2 A^3 B A B + 3 A^2 B A^2 B \nonumber\\
+  &\qquad\qquad\quad + 3 A B^2 A B^2 - 2 A^2 B^4 + 2 A B^3 A B + B^6\bigr).
+\end{align}
+
+\subsection{The full \texorpdfstring{$13$}{13}-word complex dual certificate at \texorpdfstring{$\frac{23}{48}$}{23/48}}
+To certify the exact unsplit degree-$6$ NC-SOS ceiling in Theorem~\ref{thm:sextic}(ii) without any unproved symmetry-reduction assumption, we work directly on the complete basis of all $13$ weight-$6$ words in $\{R, B\}$ ($w(R) = 1$, $w(B) = 2$, $R^2 = A$):
+\begin{align*}
+  \mathcal{W}_{\mathrm{even}} &\;=\; \bigl(R^6,\; R^2 B^2,\; R B R B,\; R B^2 R,\; B R^2 B,\; B R B R,\; B^2 R^2\bigr)
+  && (w_0, \dots, w_6), \\
+  \mathcal{W}_{\mathrm{odd}} &\;=\; \bigl(R^4 B,\; R^3 B R,\; R^2 B R^2,\; R B R^3,\; B R^4,\; B^3\bigr)
+  && (w_7, \dots, w_{12}).
+\end{align*}
+Define a cyclic- and reversal-invariant real linear pseudo-moment functional $L$ on weight-$12$ words in $\{R, B\}$ as follows:
+\begin{itemize}
+  \item On the eight $(A, B)$ cyclic-reversal orbits (where every cyclic run of $R$'s has even length), set
+  \[
+    L(A^6) = 1,\quad
+    L(A^4 B^2) = \frac{5}{12},\quad
+    L(A^2 B^4) = L(B^6) = \frac{5}{24},\quad
+    L(A B^2 A B^2) = \frac{25}{144},
+  \]
+  and $L(A^3 B A B) = L(A^2 B A^2 B) = L(A B^3 A B) = 0$.
+  \item On the seven even-$B$ non-$(A, B)$ cyclic-reversal orbits, set the \emph{single} free orbit
+  \[
+    L(R^3 B^2 R B^2) \;=\; \frac{25}{144},
+  \]
+  and set the remaining six even-$B$ non-$(A, B)$ orbits (as well as every odd-$B$ orbit) to $0$.
+\end{itemize}
+
+Because $L$ vanishes on every word containing an odd number of $B$'s, the $13 \times 13$ real-symmetric moment matrix $M_{13}$ with entries $(M_{13})_{ij} := L(w_i^* w_j)$ splits cleanly into a $7 \times 7$ even-$B$ block $G_{\mathrm{even}}$ and a $6 \times 6$ odd-$B$ block $G_{\mathrm{odd}}$:
+\[
+  G_{\mathrm{even}} =
+  \begin{pmatrix}
+    1 & \tfrac{5}{12} & 0 & \tfrac{5}{12} & 0 & 0 & \tfrac{5}{12} \\[2pt]
+    \tfrac{5}{12} & \tfrac{5}{24} & 0 & \tfrac{25}{144} & 0 & 0 & \tfrac{25}{144} \\[2pt]
+    0 & 0 & 0 & 0 & 0 & 0 & 0 \\[2pt]
+    \tfrac{5}{12} & \tfrac{25}{144} & 0 & \tfrac{25}{144} & 0 & 0 & \tfrac{25}{144} \\[2pt]
+    0 & 0 & 0 & 0 & \tfrac{25}{144} & 0 & 0 \\[2pt]
+    0 & 0 & 0 & 0 & 0 & 0 & 0 \\[2pt]
+    \tfrac{5}{12} & \tfrac{25}{144} & 0 & \tfrac{25}{144} & 0 & 0 & \tfrac{5}{24}
+  \end{pmatrix},
+  \qquad
+  G_{\mathrm{odd}} =
+  \begin{pmatrix}
+    \tfrac{5}{12} & 0 & 0 & 0 & 0 & \tfrac{5}{24} \\[2pt]
+    0 & 0 & 0 & 0 & 0 & 0 \\[2pt]
+    0 & 0 & 0 & 0 & 0 & 0 \\[2pt]
+    0 & 0 & 0 & 0 & 0 & 0 \\[2pt]
+    0 & 0 & 0 & 0 & \tfrac{5}{12} & \tfrac{5}{24} \\[2pt]
+    \tfrac{5}{24} & 0 & 0 & 0 & \tfrac{5}{24} & \tfrac{5}{24}
+  \end{pmatrix}.
+\]
+Indexing the rows and columns of $G_{\mathrm{even}}$ by $w_0, \dots, w_6$, the off-diagonal entries $(G_{\mathrm{even}})_{w_1, w_3} = (G_{\mathrm{even}})_{w_3, w_6} = L(R^3 B^2 R B^2) = \frac{25}{144}$ are essential: if one instead sets $L(R^3 B^2 R B^2) = 0$, the $4 \times 4$ principal submatrix on $(R^6, R^2 B^2, R B^2 R, B^2 R^2)$ becomes indefinite with $u^\top M_4 u = -\frac{7}{8} < 0$ at $u = (1, -1, -2, -1)^\top$ (minimum eigenvalue $\approx -0.1603$).
+With $L(R^3 B^2 R B^2) = \frac{25}{144}$, however, the entire $13 \times 13$ Hermitian quadratic form factors identically into six squares over all $v = (v_0, \dots, v_{12}) \in \C^{13}$:
+\begin{align}\label{eq:13x13-sos}
+  \sum_{i,j=0}^{12} \overline{v_i} v_j\, L(w_i^* w_j)
+  &\;=\; \left\lvert v_0 + \frac{5}{12}(v_1 + v_3 + v_6) \right\rvert^2
+   + \frac{5}{144}\lvert v_1 \rvert^2
+   + \frac{25}{144}\lvert v_4 \rvert^2
+   + \frac{5}{144}\lvert v_6 \rvert^2 \nonumber\\
+  &\quad + \frac{5}{12}\left\lvert v_7 + \frac{1}{2} v_{12} \right\rvert^2
+   + \frac{5}{12}\left\lvert v_{11} + \frac{1}{2} v_{12} \right\rvert^2
+  \;\ge\; 0.
+\end{align}
+
+\subsection{Proof of Theorem~\ref{thm:sextic}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sextic}]
+We verify the constant inequality $\frac{23}{48} < c_3^*$ first: since $\sqrt{13} < \frac{360556}{100000}$ (as $360556^2 = 130000629136 > 13 \cdot 10^{10}$), we have $c_3^* = \frac{73 - 13\sqrt{13}}{54} > \frac{73 - 13 \cdot 3.60556}{54} > 0.48384 > 0.47917 > \frac{23}{48}$ (a gap of $0.968\%$).
+
+\emph{Part~\textup{(i)}.}
+Let $R, B \in \Herm{n}$ and $A := R^2$.
+Expanding each squared Frobenius norm on the right-hand side of~\eqref{eq:23-48} via $\lVert M \rVert_F^2 = \RePart\tr(M^* M)$, cyclicity of trace, and $\RePart\tr(M^*) = \RePart\tr(M)$ gives:
+\begin{align*}
+  \lVert 5 A^3 - 12 R B^2 R \rVert_F^2 &\;=\; \RePart\tr(25 A^6 - 120 A^4 B^2 + 144 A B^2 A B^2), \\
+  \lVert A^2 B + B A^2 - 2 A B A - 2 B^3 \rVert_F^2 &\;=\; \RePart\tr\bigl(2 A^4 B^2 + 6 A^2 B A^2 B - 8 A^3 B A B \\
+  &\qquad\qquad\quad - 8 A^2 B^4 + 8 A B^3 A B + 4 B^6\bigr), \\
+  \lVert A B A \rVert_F^2 &\;=\; \RePart\tr(A^2 B A^2 B), \qquad
+  \lVert A R B R \rVert_F^2 \;=\; \RePart\tr(A^3 B A B).
+\end{align*}
+Combining $23\,\RePart\tr(A^6)$ with these four expressions reproduces $48$ times the right-hand side of~\eqref{eq:sextic-expansion} orbit by orbit, establishing~\eqref{eq:23-48}.
+For any $A \in \PSD{n}$, setting $R := A^{1/2} \in \Herm{n}$ and dropping the four nonnegative Frobenius norms in~\eqref{eq:23-48} yields $\frac{23}{48}\,\RePart\tr(A^6) \le \lVert (A + iB)^3 \rVert_F^2$.
+
+\emph{Part~\textup{(ii)}.}
+Suppose $p_1, \dots, p_k \in \C\langle R, B \rangle$ are arbitrary complex linear combinations $p_m = \sum_{j=0}^{12} v_{m,j} w_j$ ($v_m \in \C^{13}$) such that for every weight-$12$ cyclic-reversal word class $\mathcal{O}$, the sum $\sum_{m=1}^k \sum_{w_i^* w_j \in \mathcal{O}} \RePart(\overline{v_{m,i}} v_{m,j})$ equals the coefficient of $\mathcal{O}$ in~\eqref{eq:sextic-expansion} minus $c\,\RePart\tr(R^{12})$ (and equals $0$ on all non-$(A, B)$ and odd-$B$ classes).
+Evaluating the linear functional $L$ on both sides yields, on the target side,
+\[
+  (1 - c) \cdot 1 + (-2)\cdot\frac{5}{12} + 3 \cdot \frac{25}{144} + (-2)\cdot\frac{5}{24} + 1 \cdot \frac{5}{24} + 0 \cdot \frac{25}{144}
+  \;=\; \frac{23}{48} - c,
+\]
+and on the sum-of-squares side, $\sum_{m=1}^k \sum_{i,j=0}^{12} \overline{v_{m,i}} v_{m,j} L(w_i^* w_j) \ge 0$ by~\eqref{eq:13x13-sos} (using that $L(w_i^* w_j) = L(w_j^* w_i) \in \R$ pairs conjugate off-diagonal terms into real parts).
+Hence $0 \le \frac{23}{48} - c$, i.e.\ $c \le \frac{23}{48}$.
+
+\emph{Part~\textup{(iii)}.}
+For any $A \in \PSD{n}$ and $B \in \Herm{n}$, spectral diagonalization of $B$ yields $P, M \in \PSD{n}$ such that $B = P - M$ and $PM = MP = 0$, together with PSD square roots $R := A^{1/2}$, $S_P := P^{1/2}$, and $S_M := M^{1/2}$.
+Let $t := \sqrt{(\sqrt{13}-1)/6}$, the unique positive root of $3t^4 + t^2 - 1 = 0$, so that $\sqrt{13} = 6t^2 + 1$ and $c_3^* = \frac{10 - 13t^2}{9}$.
+Working in the exact algebraic number ring $\Z[t]/(3t^4 + t^2 - 1)$ and the canonicalized cyclic-reversal trace algebra on $(A, P, M)$ modulo $PM = MP = 0$, we construct five symmetry-reduced Gram blocks ($17$ squares, expanding to $21$ Frobenius norms after unfolding paired $P/M$ blocks, maximum size $7 \times 7$; see Table~\ref{tab:certificates} and Section~\ref{sec:octic-decic} for the certificate origin story and exact verification details).
+Each block is certified positive semidefinite by rank-revealing Schur pivots---symmetric Gaussian elimination ordering nonzero diagonal pivots first so positive pivots confirm positive semidefiniteness while the terminal Schur complement vanishes identically---with pivot positivity certified by rational-interval bounds on $t$, and the orbit sum of the five blocks identically equals $\lVert (A + iB)^3 \rVert_F^2 - c_3^* \RePart\tr(A^6)$ (verified in \code{lean/AccretiveNCSOS/SexticJordanC3Star.lean}).
+Attainment follows directly at $n = 2$ with $A = \diag(1, 0)$ and $B = t\,\sigma_x$: setting $x := t^2 = (\sqrt{13}-1)/6$, direct matrix multiplication gives $(A + iB)^3 = \bigl(\begin{smallmatrix} 1 - 2x & i t(1 - x) \\ i t(1 - x) & -x \end{smallmatrix}\bigr)$, whence
+\[
+  \lVert (A + iB)^3 \rVert_F^2 \;=\; (1 - 2x)^2 + 2x(1 - x)^2 + x^2 \;=\; 1 - 2x + x^2 + 2x^3 \;=\; \frac{73 - 13\sqrt{13}}{54} \;=\; c_3^* \RePart\tr(A^6). \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Why Spectral Jordan Splitting Breaks the Unsplit Wall]\label{rem:jordan-splitting}
+Why does unsplit degree-$6$ NC-SOS stall at $\frac{23}{48}$ while Jordan splitting attains $c_3^*$ exactly?
+Because $B \in \Herm{n}$ is indefinite, the unsplit algebra in $(R, B)$ has no quadratic module constraint encoding the separate nonnegativity of the positive and negative spectral parts of $B$.
+Writing $B = P - M$ with $P, M \in \PSD{n}$ and $PM = MP = 0$ introduces genuinely nonnegative symmetric trace words---for example, $\tr(A P^2 A M) = \lVert M^{1/2} A P \rVert_F^2 \ge 0$ and $\tr(A^2 P A^2 M) = \lVert M^{1/2} A^2 P^{1/2} \rVert_F^2 \ge 0$---that cannot be expressed as sums of squares in $(R, B)$ alone.
+Passing to the three-symbol PSD algebra $(A, P, M)$ with square roots $(R, S_P, S_M)$ modulo $PM = MP = 0$ strictly enlarges the certifiable tracial positive cone~\cite{KlepPovh2016,BurgdorfKlepPovh2016}, closing the sextic gap completely to $c_3^*$ and lifting the octic lower bound from $\frac{5}{64} = 0.078125$ to $\frac{831}{10000} = 0.0831$ (within $0.0985\%$ of the $3 \times 3$ upper witness $0.083182$).
+\end{remark}
+
+\section{Octic and Decic Hierarchy, Dimension Drop, and Certificate Inventory}\label{sec:octic-decic}
+
+For the high-degree and unconstrained $2 \times 2$ bounds in Theorem~\ref{thm:octic-decic} (as well as the exact algebraic certificate of Theorem~\ref{thm:sextic}(iii)), the underlying Gram matrices involve $17$ to $105$ noncommutative or multivariate squares and are proved by exact computer-verified algebraic certificates.
+\emph{Certificate origin story:} each Gram matrix was discovered numerically by solving the symmetry-reduced tracial (or commutative) semidefinite program with an interior-point SDP solver and then rounding the numerical Gram factors to exact integers (or, for $c_3^*$, reconstructing exact elements of $\Z[t]/(3t^4 + t^2 - 1)$) while enforcing zero polynomial residual on every cyclic word orbit.
+The resulting proofs are purely algebraic and independent of the numerical search procedure: every certificate is verified by exact arithmetic in Lean~4 using either rank-revealing Schur pivots over $\Z[t]/(3t^4 + t^2 - 1)$ or \emph{fraction-free integer Bareiss elimination}---exact integer Gaussian elimination maintaining exact divisibility by previous pivots so all leading principal minors are certified strictly positive without rational-arithmetic denominator blowup.
+
+\begin{proof}[Proof of Theorem~\ref{thm:octic-decic}]
+Clearly $\frac{5}{64} = 0.078125 < 0.0831 = \frac{831}{10000}$.
+
+\emph{Part~\textup{(i)}.}
+Let $A \in \PSD{n}$ and $B \in \Herm{n}$, with $R := A^{1/2}$ and (for the Jordan-split octic bound) $B = P - M$ ($P, M \in \PSD{n}$, $PM = MP = 0$, $S_P = P^{1/2}$, $S_M = M^{1/2}$).
+Each of the three dimension-free inequalities is certified by an explicit family of symmetric integer Gram matrices proved strictly positive definite by fraction-free integer Bareiss elimination, with exact zero polynomial residual on every cyclic-reversal trace word orbit (Table~\ref{tab:certificates}):
+\begin{itemize}
+  \item \emph{Unsplit octic $\frac{5}{64}$:} $8$ integer Gram blocks ($17$ squares, max size $6 \times 6$, max integer magnitude $207{,}600$) in $(R, B)$ certifying $\lVert (A + iB)^4 \rVert_F^2 - \frac{5}{64}\,\RePart\tr(A^8) \ge 0$ (module \code{OcticUnsplitNCSOS}).
+  \item \emph{Jordan-split octic $\frac{831}{10000}$:} $5$ symmetry-reduced integer Gram blocks ($52$ squares, expanding to $64$ Frobenius norms, max size $13 \times 13$, max integer magnitude $150{,}984{,}320$) in $(R, S_P, S_M)$ modulo $PM = MP = 0$ certifying $\lVert (A + iB)^4 \rVert_F^2 - \frac{831}{10000}\,\RePart\tr(A^8) \ge 0$ (module \code{OcticJordanNCSOS}).
+  \item \emph{Unsplit decic $\frac{69}{10000}$:} $4$ integer Gram blocks ($48$ squares, max size $16 \times 16$, max integer magnitude $18{,}865{,}946$) in $(R, B)$ certifying $\lVert (A + iB)^5 \rVert_F^2 - \frac{69}{10000}\,\RePart\tr(A^{10}) \ge 0$ (module \code{DecicUnsplitNCSOS}).
+  On the $3 \times 3$ rank-$1$ tridiagonal witness $A = E_{11}$, $B = \sqrt{\frac{381}{1000}}(E_{12}+E_{21}) + \sqrt{\frac{3}{25}}(E_{23}+E_{32})$, direct evaluation yields $\lVert (A + iB)^5 \rVert_F^2 / \RePart\tr(A^{10}) = \frac{3769150423001}{5 \cdot 10^{14}} \approx 0.00753830$, placing the certified unsplit lower bound $\frac{69}{10000}$ within $8.47\%$ of this upper witness (a near-sharp bound; extending Jordan splitting to degree~$10$ is a natural next step).
+\end{itemize}
+
+\emph{Part~\textup{(ii)}.}
+For any nonzero $A \in \PSD{2}$ and arbitrary $B \in \Herm{2}$, simultaneous unitary Bloch-plane conjugation (diagonalizing $A$ and rotating the off-diagonal phase of $B$ to be real) reduces to $A' = \diag(a, b)$ with $a, b \ge 0$, $a^8 + b^8 > 0$, and real symmetric $B' = \bigl(\begin{smallmatrix} u & y \\ y & v \end{smallmatrix}\bigr)$ ($u, v, y \in \R$), preserving both $\RePart\tr(A^8) = a^8 + b^8$ and $\lVert (A + iB)^4 \rVert_F^2$.
+Expanding the scaled deficit
+\[
+  800{,}000\left(\lVert (A' + iB')^4 \rVert_F^2 - \frac{8771}{100000}(a^8 + b^8)\right)
+\]
+gives a homogeneous degree-$8$ real polynomial in $(a, b, u, v, y)$ invariant under $(a, u) \leftrightarrow (b, v)$, $(u, v) \mapsto (-u, -v)$, and $y \mapsto -y$.
+This polynomial decomposes identically as $\sum_{k=0}^7 v_k^\top G_k v_k + ab \sum_{k=8}^{15} w_k^\top G_k w_k \ge 0$ across $16$ swap-symmetrized integer Gram matrices ($105$ squares total, max size $16 \times 16$, max Gram entry magnitude $8{,}515{,}899$), all certified strictly positive definite by integer Bareiss elimination (\code{lean/AccretiveNCSOS/Octic2x2UnconstrainedSOS.lean}).
+Because $a^8 + b^8 > 0$ and $\frac{8771}{100000} > \frac{877}{10000}$, every nonzero $A \in \PSD{2}$ and arbitrary $B \in \Herm{2}$ satisfy $\lVert (A + iB)^4 \rVert_F^2 > \frac{877}{10000}\RePart\tr(A^8)$.
+(On the rank-$1$ slice $b = u = v = 0$, $x := y^2$, the ratio simplifies to $p_2(x) = 2x^4 + 4x^2 - 4x + 1$, whose global minimum at the unique real root of $2x^3 + 2x - 1 = 0$ is $0.0877426888\dots$, showing that $\frac{877}{10000}$ lies within $0.05\%$ of $c_4^*(2)$.)
+
+At $n = 3$, taking $A = E_{11} \in \PSD{3}$ and $B = \sqrt{x}(E_{12} + E_{21}) + \sqrt{y}(E_{23} + E_{32}) \in \Herm{3}$ with $x = \frac{416}{1000}$ and $y = \frac{73}{1000}$ yields $\tr(B) = \tr(AB) = 0$, $\RePart\tr(A^8) = 1$, and by direct $3 \times 3$ matrix multiplication,
+\[
+  \lVert (A + iB)^4 \rVert_F^2 \;=\; 2(x + y)^4 - 4xy(x + y) + 4x^2 - 4x + 1 \;\approx\; 0.0831818973 \;<\; \frac{832}{10000}.
+\]
+Thus $c_4^*(3) < \frac{832}{10000} < \frac{877}{10000} \le c_4^*(2)$, while the Jordan-split lower bound $\frac{831}{10000}$ lies within $0.0985\%$ of this $3 \times 3$ witness.
+
+\emph{Part~\textup{(iii)}.}
+For $r \in \{3, 4\}$, decomposing the strictly upper-triangular all-ones matrix $U_r \in \Mat{r}$ of Lemma~\ref{lem:nilpotent-barrier} as $U_r = A + iB$ with $A := \frac{1}{2}(U_r + U_r^*) \in \Herm{r}$ and $B := \frac{1}{2i}(U_r - U_r^*) \in \Herm{r}$ gives $(A + iB)^r = U_r^r = 0$, so $\lVert (A + iB)^r \rVert_F^2 = 0$.
+Direct matrix multiplication yields $A^3 = \frac{1}{8}(2I_3 + 3(J_3 - I_3))$ for $U_3$ ($J_r := \mathbf{1}\mathbf{1}^*$), giving $\RePart\tr(A^6) = \frac{33}{32}$, and $A^4 = \frac{1}{16}(21 I_4 + 20(J_4 - I_4))$ for $U_4$, giving $\RePart\tr(A^8) = \frac{1641}{64}$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Inventory of algebraic NC-SOS and polynomial SOS certificates (modules under \href{https://github.com/syz51/accretive-matrix-powers-jordan-ncsos}{\texttt{lean/AccretiveNCSOS/}}). Parenthesized square counts denote expanded Frobenius norms after unfolding paired $P/M$ blocks. Max Coeff gives the largest integer entry magnitude (in digits) in the certificate matrices (for Row~2, the cleared-denominator matrix $144 M_{13}$; for \texttt{Q4SchurEngine}, this includes precomputed intermediate Schur-complement entries up to $51$ digits, while initial Gram entries are at most $18{,}054$). Run \texttt{cd lean \&\& lake build --wfail Solution Headline} and \texttt{cd scripts \&\& uv run python verify\_flint.py} to replay all certificates.}
+\label{tab:certificates}
+\vspace{-0.4em}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Bound & Module (\texttt{AccretiveNCSOS.*}) & Blk / Sq. & Max Size & Max Coeff (digits) & Engine \\
+\midrule
+Sextic unsplit ($23/48$) & \texttt{SexticUnsplitNCSOS} & $4$ / $4$ & --- & $192$ ($3$) & Identity~\eqref{eq:23-48} \\
+Sextic dual ($\le 23/48$) & \texttt{SexticJordanC3Star} & $2$ / $6$ & $7 \times 7$ & $144$ ($3$) & SOS~\eqref{eq:13x13-sos} \\
+Sextic Jordan ($c_3^*$) & \texttt{SexticJordanC3Star} & $5$ / $17$ ($21$) & $7 \times 7$ & $2.36 \times 10^{50}$ ($51$) & \texttt{Q4SchurEngine} \\
+Octic unsplit ($5/64$) & \texttt{OcticUnsplitNCSOS} & $8$ / $17$ & $6 \times 6$ & $2.08 \times 10^{5}$ ($6$) & \texttt{BareissMatrixPSD} \\
+Octic Jordan ($831/10000$) & \texttt{OcticJordanNCSOS} & $5$ / $52$ ($64$) & $13 \times 13$ & $1.51 \times 10^{8}$ ($9$) & \texttt{BareissMatrixPSD} \\
+Decic unsplit ($69/10000$) & \texttt{DecicUnsplitNCSOS} & $4$ / $48$ & $16 \times 16$ & $1.89 \times 10^{7}$ ($8$) & \texttt{BareissMatrixPSD} \\
+Octic $2\times 2$ ($> 877/10000$) & \texttt{Octic2x2UnconstrainedSOS} & $16$ / $105$ & $16 \times 16$ & $8.52 \times 10^{6}$ ($7$) & \texttt{BareissMatrixPSD} \\
+\bottomrule
+\end{tabular}
+\vspace{-0.4em}
+\end{table}
+
+\section{Formal Verification Architecture and Numerical Cross-Checks}\label{sec:verification}
+
+Every numbered result in Sections~\ref{sec:intro}--\ref{sec:octic-decic} (Lemma~\ref{lem:nilpotent-barrier} and Theorems~\ref{thm:shifted-quartic}, \ref{thm:sextic}, and~\ref{thm:octic-decic}; $17$ comparator-checked declarations in total) is formally verified in Lean~4 (\code{leanprover/lean4:v4.36.0}, pinned Mathlib \code{v4.36.0}) with \code{autoImplicit = false}, zero \code{sorry}, zero custom axioms, and standard Lean axioms \code{[propext, Classical.choice, Quot.sound]} only (public repository:
+\href{https://github.com/syz51/accretive-matrix-powers-jordan-ncsos}{GitHub};
+Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24947344}{\nolinkurl{10.5281/zenodo.24947344}}).
+All proof-free specifications appear in \code{lean/Statement.lean} (checked against \code{lean/Solution.lean} via \code{lean/comparator.json}), while \code{lean/Headline.lean} provides a five-minute referee showcase of four flagship corollaries written exclusively in raw Mathlib expressions with zero custom wrapper definitions.
+
+The repository's unmodified upstream GitHub Actions workflow checks all $17$ declarations across \textbf{five independent Lean kernels in three languages}:
+(1) the official C++ Lean kernel inside \code{bwrap}-sandboxed \code{lake comparator}, \code{lake build --wfail}, \code{leanchecker}, and \code{leanchecker-paranoid};
+(2) the Rust kernel \code{nanoda\_bin} (\code{ammkrn/nanoda\_lib}) inside sandboxed \code{lake comparator};
+(3) the Aeneas-verified Rust checker \code{con-ron --verified} on SHA-256-verified NDJSON proof exports;
+(4) the formally verified Lean checker \code{con-leche --verified} on the same exports; and
+(5) Mario Carneiro's pure-Lean kernel \code{lean4lean --fresh} replaying the full transitive closure of both \code{Solution} and \code{Headline}.
+A complete theorem-by-theorem mapping appears in \code{lean/INDEX.md}, and all Lean/Mathlib representation notes appear in \code{lean/DEPARTURES.md} (with zero Bucket~B departures: the full $13 \times 13$ complex dual impossibility of Theorem~\ref{thm:sextic}(ii) is formalized directly over all $13$ weight-$6$ words in $(R, B)$ without prose-only symmetry reductions).
+Independently, \code{scripts/verify\_flint.py} cross-checks all rational witnesses, the $60$-digit FLINT/Arb gap percentages, the full $13 \times 13$ complex dual Gram factorization (including the $\lambda_{\min} \approx -0.1603$ check confirming the necessity of $L(R^3 B^2 R B^2) = \frac{25}{144}$), the $n = 2$ and $n = 3$ octic and decic upper witnesses, and the indefinite $U_3, U_4$ counterexamples.
+
+\section*{Acknowledgments and Transparency Disclosure}
+
+The author conceived the overarching research program, designed and engineered the automated research, formal-audit, and multi-kernel verification workflow, chose the research direction and publication scope, directed the AI agents, and takes responsibility for the release and its formal-verification pipeline.
+Large-language-model agents (Gemini~4 Neon via Antigravity) carried out the mathematical derivations, literature and primary-source checks, Lean~4 formalization, Python/FLINT verification scripts, LaTeX manuscript drafting, and isolated adversarial referee audits.
+The author did not independently hand-verify every mathematical proof step on paper; instead, mathematical soundness rests on end-to-end machine checking of every numbered result directly from standard Mathlib definitions across the five independent Lean~4 kernels listed in Section~\ref{sec:verification}, whose exact theorem statements can be audited directly in the companion Lean~4 specification files (\code{lean/AccretiveNCSOS/Defs.lean}, \code{lean/Statement.lean}, and \code{lean/Headline.lean}).
+
+This manuscript is Paper~3 of~3 focused journal-ready papers separated from the archival compendium \href{https://doi.org/10.5281/zenodo.24864983}{\nolinkurl{10.5281/zenodo.24864983}} (\href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000007\&version=1}{\nolinkurl{PALOMAR-2026-12-06-000007}}).
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

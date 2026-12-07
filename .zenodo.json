@@ -1,0 +1,23 @@
+{
+  "title": "Accretive Matrix Powers, Nilpotent Real-Part Barriers, and Jordan-Split Noncommutative Sum-of-Squares Inequalities",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Sun, Yizhe",
+      "orcid": "0009-0005-6505-5461"
+    }
+  ],
+  "keywords": [
+    "accretive matrices",
+    "noncommutative sum-of-squares",
+    "Jordan decomposition",
+    "Frobenius norm",
+    "nilpotent matrices",
+    "semidefinite programming",
+    "Lean 4",
+    "formal verification"
+  ],
+  "description": "For an accretive matrix T = A + iB (A positive semidefinite, B Hermitian), the Fan–Hoffman inequality and direct trace expansion give ‖(A + iB)^r‖_F² ≥ Re tr(A^(2r)) at r = 1, 2, whereas for r ≥ 3 this baseline fails even for 2 × 2 matrices. We study the angle-free, dimension-free stability constants c_r^* = inf ‖(A + iB)^r‖_F² / Re tr(A^(2r)) over all finite dimensions n ≥ 1. For semibounded real parts A ≥ −cI, we prove an all-order nilpotent real-part barrier (I + U + U* ≤ rI whenever U^r = 0 and I + U + U* ≥ 0) together with a sharp shifted quartic lower bound at r = 2. At r = 3, an explicit four-square unsplit noncommutative sum-of-squares (NC-SOS) identity certifies c_3^* ≥ 23/48, while a full 13 × 13 complex dual pseudo-moment certificate proves 23/48 is the exact ceiling of the unsplit degree-6 NC-SOS relaxation. Spectral Jordan splitting B = P − M (P, M ≥ 0, PM = MP = 0) breaks this barrier to determine the sharp sextic constant c_3^* = (73 − 13√13)/54 ≈ 0.48385 and a tight all-dimension octic bound 831/10000 (improving the unsplit bound 5/64 and lying within 0.099% of an explicit 3 × 3 witness). We further certify a near-sharp unsplit decic bound 69/10000 and an unconditional n = 3 versus n = 2 octic dimension drop via a 2 × 2 polynomial SOS and a 3 × 3 witness. Every numbered result is formally verified in Lean 4 directly from standard Mathlib definitions across five independent kernels, with an independent 60-digit FLINT/SymPy companion suite."
+}
