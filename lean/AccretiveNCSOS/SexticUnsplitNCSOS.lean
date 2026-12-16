@@ -19,9 +19,6 @@ Certifies the unsplit `23/48` sextic NC-SOS identity and inequality:
    for EVERY PSD `A : Matrix n n ℂ` and Hermitian `B : Matrix n n ℂ` (via spectral square root).
 3. `sextic_ncsos_2x2_optimum_bounds`: Exact `2 × 2` optimum `c₃* = (73 - 13 √13) / 54`
    satisfies `23 / 48 < c₃* < 484 / 1000` (gap `< 1%`, specifically `0.968%`).
-4. `sextic_indefinite_nilpotent_counterexample`: Exact `3 × 3` nilpotent `U₃` (`U₃³ = 0`)
-   with indefinite real part `A = (U₃ + U₃ᴴ) / 2` (`Re tr(A⁶) = 33/32 > 0`), proving `A ≥ 0`
-   is load-bearing.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -474,35 +471,6 @@ theorem sextic_ncsos_2x2_optimum_bounds :
   refine ⟨by linarith, by linarith, ?_⟩
   rw [div_lt_iff₀ (by linarith)]
   linarith
-
-/-- Indefinite counterexample proving `A ≥ 0` is load-bearing in Theorem 4(iii):
-the `3 × 3` nilpotent upper-ones matrix `U₃` has `U₃³ = 0` (`‖U₃³‖_F² = 0`) while its
-indefinite real part `A = (U₃ + U₃ᴴ)/2` (eigenvalues `1, -1/2, -1/2`) has `Re tr(A⁶) = 33/32 > 0`. -/
-theorem sextic_indefinite_nilpotent_counterexample :
-    let U3 : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 1; 0, 0, 1; 0, 0, 0]
-    let A : Matrix (Fin 3) (Fin 3) ℂ := (1 / 2 : ℂ) • (U3 + U3ᴴ)
-    let A3 := A * A * A
-    frobSq (U3 * U3 * U3) = 0 ∧ ((A3 * A3).trace).re = (33 / 32 : ℝ) := by
-  intro U3 A A3
-  have hU3 : U3 * U3 * U3 = 0 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [U3, Matrix.mul_apply, Fin.sum_univ_three]
-  refine ⟨?_, ?_⟩
-  · simp [frobSq, hU3]
-  · have hA_mat : A = !![0, (1 / 2 : ℂ), (1 / 2 : ℂ);
-        (1 / 2 : ℂ), 0, (1 / 2 : ℂ);
-        (1 / 2 : ℂ), (1 / 2 : ℂ), 0] := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [A, U3]
-    have hA3_val : A3 = !![(1 / 4 : ℂ), (3 / 8 : ℂ), (3 / 8 : ℂ);
-        (3 / 8 : ℂ), (1 / 4 : ℂ), (3 / 8 : ℂ);
-        (3 / 8 : ℂ), (3 / 8 : ℂ), (1 / 4 : ℂ)] := by
-      dsimp only [A3]
-      rw [hA_mat]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
-    rw [hA3_val]
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_three]
-    norm_num
 
 end SexticNCSOS
 

@@ -3,11 +3,11 @@ import Solution
 /-!
 # Headline Five-Minute Referee Showcase (`Headline.lean`)
 
-Four self-contained flagship corollaries stated **directly in raw Mathlib primitives**
+Three self-contained flagship corollaries stated **directly in raw Mathlib primitives**
 (`Matrix.PosSemidef`, `Matrix.IsHermitian`, `Matrix.trace`, `Real.sqrt`,
 `IsHermitian.eigenvalues`) with zero custom wrapper definitions from `Defs.lean`
 in the theorem statements, so any external auditor can verify the paper's main
-results in five minutes without opening `Defs.lean`.
+original results in five minutes without opening `Defs.lean`.
 -/
 
 set_option autoImplicit false
@@ -99,20 +99,5 @@ theorem elementary_octic_jordan_and_decic_unsplit :
   have hw := AccretiveNCSOS.octic_3x3_matrix_upper_witness
   dsimp only at hw
   exact ⟨_, _, hw.1, hw.2.1, hw.2.2.2.2⟩
-
-/-- **Headline Theorem 4 (All-Order Nilpotent Real-Part Barrier & Sharpness):**
-For every `r ≥ 1` and every `n × n` nilpotent matrix `U^r = 0` with `I + U + Uᴴ ≥ 0`,
-one has `I + U + Uᴴ ≤ r I`, and the constant `r` is attained for every `r ≥ 1`. -/
-theorem elementary_nilpotent_barrier_all_r :
-    (∀ {n : Type*} [Fintype n] [DecidableEq n] {r : ℕ} {U : Matrix n n ℂ},
-      U ^ r = 0 → (1 + U + Uᴴ).PosSemidef →
-      ((r : ℂ) • (1 : Matrix n n ℂ) - (1 + U + Uᴴ)).PosSemidef) ∧
-    (∀ (r : ℕ), 1 ≤ r →
-      ∃ U : Matrix (Fin r) (Fin r) ℂ,
-        U ^ r = 0 ∧ (1 + U + Uᴴ).PosSemidef ∧
-        (1 + U + Uᴴ) *ᵥ (fun _ : Fin r => (1 : ℂ)) = (r : ℂ) • (fun _ : Fin r => (1 : ℂ))) :=
-  ⟨fun hU hH => AccretiveNCSOS.nilpotent_real_part_barrier hU hH,
-   fun r hr => ⟨AccretiveNCSOS.upperOnesMatrix r,
-     AccretiveNCSOS.nilpotent_upper_ones_sharp_all_r hr⟩⟩
 
 end AccretiveNCSOS.Headline

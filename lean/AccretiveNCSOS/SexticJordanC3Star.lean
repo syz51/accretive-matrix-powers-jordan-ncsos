@@ -640,7 +640,7 @@ example :
     ∧ rbCycRevCanon [.R, .R, .R, .B, .B, .R, .B, .B] = [.R, .R, .R, .B, .B, .R, .B, .B] := by
   decide
 
-/-- Non-vacuity witness: the paper's actual 4-square `23/48` unsplit NC-SOS identity (Theorem 3(i))
+/-- Non-vacuity witness: the paper's actual 4-square `23/48` unsplit NC-SOS identity (Theorem 2(i))
 satisfies the exact `hmatch` hypothesis of `sextic_unsplit_23_48_sos_impossibility` for EVERY
 `u : List RBLetter` (yielding `23 / 48 ≤ 23 / 48`). -/
 example : (23 / 48 : ℝ) ≤ 23 / 48 := by

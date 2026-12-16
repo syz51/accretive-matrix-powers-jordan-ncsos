@@ -9,37 +9,29 @@ import AccretiveNCSOS.DecicUnsplitNCSOS
 import AccretiveNCSOS.Octic2x2UnconstrainedSOS
 
 /-!
-# Matrix Witnesses for Nilpotent Barrier, Shifted Quartic & NC-SOS
+# Matrix Witnesses & Bundled Comparator Statements
 
-Closes all matrix-level sharpness and separation witnesses for Theorem 4 directly on raw
-`Matrix (Fin r) (Fin r) ℂ` / `Matrix (Fin 2) (Fin 2) ℂ` / `Matrix (Fin 3) (Fin 3) ℂ`:
+Closes all matrix-level sharpness and separation witnesses directly on raw
+`Matrix (Fin r) (Fin r) ℂ` / `Matrix (Fin 2) (Fin 2) ℂ` / `Matrix (Fin 3) (Fin 3) ℂ` and
+packages the sharpness/separation conjuncts into the Table-A comparator theorems:
 
-1. **All-`r` Nilpotent Barrier Sharpness (`nilpotent_upper_ones_sharp_all_r`):**
-   For EVERY `r ≥ 1`, the strictly upper-ones nilpotent block `U_r` (`U_r i j = if i < j then 1 else 0`)
-   satisfies `U_r ^ r = 0`, `(1 + U_r + U_rᴴ).PosSemidef`, and `(1 + U_r + U_rᴴ) *ᵥ 1 = r • 1`,
-   saturating `nilpotent_real_part_barrier` for every `r ≥ 1`.
-2. **Shifted Quartic Sharpness with Explicit `.PosSemidef` (`shifted_quartic_sharpness_witness_psd`):**
-   Explicit `2 × 2` Hermitian `A = diag(3, -1/2)`, `B = !![0, √(3/2); √(3/2), 0]` with
-   `(A + (1/2) • 1).PosSemidef` and `‖(A + i B)²‖_F² = 1225/16`.
-3. **Exact `c₃* = (73 - 13√13) / 54` Matrix Saturation (`sextic_c3star_2x2_sharpness_witness`):**
-   Explicit `2 × 2` PSD `A = diag(1, 0)` and Hermitian `B = !![0, √x_*; √x_*, 0]`
-   (`x_* = (√13 - 1)/6`) attaining exact equality
-   `‖(A + i B)³‖_F² = ((73 - 13√13) / 54) Re tr(A⁶)`.
-4. **Unconstrained Coordinate-Free `n = 3 < n = 2` Matrix Separation at `r = 4`
-   (`octic_2x2_lower_bound`, `octic_3x3_matrix_upper_witness`):**
-   - For EVERY nonzero `2 × 2` PSD `A` and EVERY `2 × 2` Hermitian `B` (unconstrained, zero trace-orthogonality
-     assumptions), `(877 / 10000) Re tr(A⁸) < ‖(A + i B)⁴‖_F²`;
-   - Explicit `3 × 3` PSD `A = e₀ e₀ᴴ` and tridiagonal Hermitian `B`
-     satisfying `‖(A + i B)⁴‖_F² < (832 / 10000) Re tr(A⁸)`.
-5. **Explicit `V = A + i B` Indefinite Nilpotent Counterexamples
-   (`sextic_indefinite_U3_witness`, `octic_indefinite_U4_witness`):**
-   Hermitian `(A, B)` pairs with `A + i B = U₃` (`U₃³ = 0`, `Re tr(A⁶) = 33/32 > 0`) and
-   `A + i B = U₄` (`U₄⁴ = 0`, `Re tr(A⁸) = 1641/64 > 0`).
+1. **Shifted Quartic Sharpness & Bundled Theorem 1 (`shifted_quartic_sharp_lower_bound`):**
+   Universal semibounded lower bound together with the explicit `2 × 2` saturation witness
+   (`A = diag(3, -1/2)`, `B = √(3/2) σ_x`, `c = 1/2`, `‖(A + i B)²‖_F² = 1225/16`).
+2. **Exact Sextic `c₃* = (73 - 13√13) / 54` & Bundled Theorem 2(iii) (`sextic_jordan_exact_c3star_sharp`):**
+   Universal Jordan-split lower bound together with `2 × 2` exact attainment.
+3. **Unconstrained `n = 3 < n = 2` Octic Separation & Bundled Theorem 3(ii) (`octic_dimension_drop_n3_lt_n2`):**
+   Universal `2 × 2` lower bound `(877 / 10000) Re tr(A⁸) < ‖(A + i B)⁴‖_F²` together with the
+   explicit `3 × 3` tridiagonal witness achieving `< (832 / 10000) Re tr(A⁸)`.
+4. **Table-B Auxiliary Sharpness (`nilpotent_upper_ones_sharp_all_r`):**
+   All-`r` attainment for the auxiliary PSD-pinching specialization `nilpotent_real_part_barrier`.
 -/
 
 set_option autoImplicit false
 
 open scoped Matrix BigOperators ComplexOrder
+
+universe u
 
 namespace AccretiveNCSOS
 
@@ -68,59 +60,6 @@ theorem octic_n3_strictly_beats_n2 :
     have hq : 0 ≤ u ^ 2 * (u + 2 * x0) ^ 2 := mul_nonneg (sq_nonneg u) (sq_nonneg (u + 2 * x0))
     nlinarith [h2, hlin, hq, sq_nonneg u]
   · norm_num
-
-/-- **Indefinite `4 × 4` Nilpotent Counterexample at `r = 4` :**
-`U₄⁴ = 0` (`‖U₄⁴‖_F² = 0`) while its indefinite real part `A = (U₄ + U₄ᴴ)/2` satisfies
-`0 < Re tr(A⁸)` (specifically `A⁴_{0,0} = 21/16`), proving `A ≥ 0` is load-bearing at `r = 4`. -/
-theorem octic_indefinite_nilpotent_counterexample :
-    let U4 : Matrix (Fin 4) (Fin 4) ℂ :=
-      !![0, 1, 1, 1; 0, 0, 1, 1; 0, 0, 0, 1; 0, 0, 0, 0]
-    let A : Matrix (Fin 4) (Fin 4) ℂ := (1 / 2 : ℂ) • (U4 + U4ᴴ)
-    let A2 := A * A
-    let A4 := A2 * A2
-    frobSq ((U4 * U4) * (U4 * U4)) = 0 ∧ 0 < ((A4 * A4).trace).re := by
-  intro U4 A A2 A4
-  have hU4 : (U4 * U4) * (U4 * U4) = 0 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [U4, Matrix.mul_apply, Fin.sum_univ_four]
-  refine ⟨by simp [frobSq, hU4], ?_⟩
-  have hAh : Aᴴ = A := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [A, U4]
-  have hA4h : A4ᴴ = A4 := by
-    simp [A4, A2, Matrix.conjTranspose_mul, hAh, Matrix.mul_assoc]
-  have hf : ((A4 * A4).trace).re = frobSq A4 := by
-    unfold frobSq; rw [hA4h]
-  rw [hf]
-  have hval : A4 0 0 = (21 / 16 : ℂ) := by
-    simp [A4, A2, A, U4, Matrix.mul_apply, Fin.sum_univ_four]
-    norm_num
-  have hpos : (0 : ℝ) < (A4 0 0).re * (A4 0 0).re + (A4 0 0).im * (A4 0 0).im := by
-    rw [hval]; norm_num
-  unfold frobSq
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Complex.re_sum]
-  have hle : ∑ j : Fin 4, (star (A4 j 0) * A4 j 0).re ≤
-      ∑ i : Fin 4, (∑ j : Fin 4, star (A4 j i) * A4 j i).re := by
-    have hterm : ∀ i : Fin 4, 0 ≤ (∑ j : Fin 4, star (A4 j i) * A4 j i).re := by
-      intro i; rw [Complex.re_sum]
-      refine Finset.sum_nonneg fun j _ => ?_
-      have hs : (star (A4 j i) * A4 j i).re =
-          (A4 j i).re * (A4 j i).re + (A4 j i).im * (A4 j i).im := by
-        simp [Complex.mul_re]
-      rw [hs]; exact add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
-    have h0 := Finset.single_le_sum (f := fun i : Fin 4 => (∑ j : Fin 4, star (A4 j i) * A4 j i).re)
-      (fun i _ => hterm i) (Finset.mem_univ (0 : Fin 4))
-    rwa [Complex.re_sum] at h0
-  have hle0 : (star (A4 0 0) * A4 0 0).re ≤ ∑ j : Fin 4, (star (A4 j 0) * A4 j 0).re := by
-    refine Finset.single_le_sum (f := fun j : Fin 4 => (star (A4 j 0) * A4 j 0).re)
-      (fun j _ => ?_) (Finset.mem_univ (0 : Fin 4))
-    have hs : (star (A4 j 0) * A4 j 0).re =
-        (A4 j 0).re * (A4 j 0).re + (A4 j 0).im * (A4 j 0).im := by
-      simp [Complex.mul_re]
-    rw [hs]; exact add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
-  have hs0 : (star (A4 0 0) * A4 0 0).re = (A4 0 0).re * (A4 0 0).re + (A4 0 0).im * (A4 0 0).im := by
-    simp [Complex.mul_re]
-  linarith
 
 end OcticWitnesses
 
@@ -538,95 +477,74 @@ theorem octic_3x3_matrix_upper_witness :
 
 end OcticDimensionSeparation
 
-/-! ## Part 4: Explicit `V = A + i B` Indefinite Nilpotent Counterexamples (`r = 3, 4`) -/
+/-! ## Part 4: Bundled Table-A Comparator Theorems -/
 
-section IndefiniteCounterexamples
+section BundledComparatorTheorems
 
-/-- **Explicit `V = A + i B` Indefinite Counterexample at `r = 3` :**
-Exhibits Hermitian `A, B : Matrix (Fin 3) (Fin 3) ℂ` with `A + i B = U₃`,
-`‖(A + i B)³‖_F² = 0`, and `Re tr(A⁶) = 33 / 32 > 0`. -/
-theorem sextic_indefinite_U3_witness :
-    let U3 : Matrix (Fin 3) (Fin 3) ℂ := !![0, 1, 1; 0, 0, 1; 0, 0, 0]
-    let A : Matrix (Fin 3) (Fin 3) ℂ := (1 / 2 : ℂ) • (U3 + U3ᴴ)
-    let B : Matrix (Fin 3) (Fin 3) ℂ := (-(Complex.I / 2)) • (U3 - U3ᴴ)
-    let A3 := A * A * A
-    A.IsHermitian ∧ B.IsHermitian ∧ A + Complex.I • B = U3 ∧
-      frobSq ((A + Complex.I • B) * (A + Complex.I • B) * (A + Complex.I • B)) = 0 ∧
-      ((A3 * A3).trace).re = (33 / 32 : ℝ) := by
-  intro U3 A B A3
-  have hA : A.IsHermitian := by
-    rw [Matrix.IsHermitian]; ext i j; fin_cases i <;> fin_cases j <;> simp [A, U3, Matrix.conjTranspose_apply]
-  have hB : B.IsHermitian := by
-    rw [Matrix.IsHermitian]; ext i j; fin_cases i <;> fin_cases j <;>
-      simp [B, U3, Matrix.conjTranspose_apply] <;> ring
-  have hV : A + Complex.I • B = U3 := by
-    dsimp only [A, B]
-    rw [smul_smul, show Complex.I * -(Complex.I / 2) = (1 / 2 : ℂ) by
-      calc Complex.I * -(Complex.I / 2) = -(Complex.I * Complex.I) / 2 := by ring
-        _ = (1 / 2 : ℂ) := by rw [Complex.I_mul_I]; ring]
-    rw [smul_add, smul_sub]
-    have h1 : (1 / 2 : ℂ) • U3 + (1 / 2 : ℂ) • U3ᴴ + ((1 / 2 : ℂ) • U3 - (1 / 2 : ℂ) • U3ᴴ) =
-        ((1 / 2 : ℂ) + (1 / 2 : ℂ)) • U3 := by
-      rw [add_smul]; abel
-    rw [h1]; norm_num
-  have hbase := sextic_indefinite_nilpotent_counterexample
-  dsimp only at hbase
-  refine ⟨hA, hB, hV, ?_, hbase.2⟩
-  rw [hV]; exact hbase.1
+/-- **Theorem 1 (Shifted Quartic Lower Bound and Exact Zero-Slack Attainment):**
+Bundles the universal semibounded lower bound for all finite `n` with the exact `2 × 2`
+zero-slack saturation witness (`1225/16`). -/
+theorem shifted_quartic_sharp_lower_bound :
+    (∀ {n : Type u} [Fintype n] [DecidableEq n] {A B : Matrix n n ℂ} {c : ℝ}
+      (hA : A.IsHermitian) (_hB : B.IsHermitian)
+      (_hAc : (A + (c : ℂ) • (1 : Matrix n n ℂ)).PosSemidef),
+      let ev := hA.eigenvalues
+      let V := A + Complex.I • B
+      (∑ i : n, ev i ^ 4) - 2 * c ^ 2 * (∑ i : n, (max (ev i) 0) ^ 2) ≤ frobSq (V * V)) ∧
+    (let A : Matrix (Fin 2) (Fin 2) ℂ := !![3, 0; 0, -(1 / 2 : ℂ)]
+     let s : ℝ := Real.sqrt (3 / 2)
+     let B : Matrix (Fin 2) (Fin 2) ℂ := !![0, (s : ℂ); (s : ℂ), 0]
+     let V := A + Complex.I • B
+     ∃ hA : A.IsHermitian, B.IsHermitian ∧
+       (A + (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)).PosSemidef ∧
+       (∑ i : Fin 2, hA.eigenvalues i ^ 4) -
+         2 * (1 / 2 : ℝ) ^ 2 * (∑ i : Fin 2, (max (hA.eigenvalues i) 0) ^ 2) = frobSq (V * V) ∧
+       frobSq (V * V) = (1225 / 16 : ℝ)) :=
+  ⟨fun hA hB hAc => shifted_quartic_spectral_bypass hA hB hAc,
+   shifted_quartic_sharpness_witness_psd⟩
 
-/-- **Explicit `V = A + i B` Indefinite Counterexample at `r = 4` :**
-Exhibits Hermitian `A, B : Matrix (Fin 4) (Fin 4) ℂ` with `A + i B = U₄`,
-`‖(A + i B)⁴‖_F² = 0`, and exact `Re tr(A⁸) = 1641 / 64 > 0`. -/
-theorem octic_indefinite_U4_witness :
-    let U4 : Matrix (Fin 4) (Fin 4) ℂ :=
-      !![0, 1, 1, 1; 0, 0, 1, 1; 0, 0, 0, 1; 0, 0, 0, 0]
-    let A : Matrix (Fin 4) (Fin 4) ℂ := (1 / 2 : ℂ) • (U4 + U4ᴴ)
-    let B : Matrix (Fin 4) (Fin 4) ℂ := (-(Complex.I / 2)) • (U4 - U4ᴴ)
-    let A2 := A * A
-    let A4 := A2 * A2
-    A.IsHermitian ∧ B.IsHermitian ∧ A + Complex.I • B = U4 ∧
-      frobSq (((A + Complex.I • B) * (A + Complex.I • B)) * ((A + Complex.I • B) * (A + Complex.I • B))) = 0 ∧
-      ((A4 * A4).trace).re = (1641 / 64 : ℝ) := by
-  intro U4 A B A2 A4
-  have hA : A.IsHermitian := by
-    rw [Matrix.IsHermitian]; ext i j; fin_cases i <;> fin_cases j <;> simp [A, U4, Matrix.conjTranspose_apply]
-  have hB : B.IsHermitian := by
-    rw [Matrix.IsHermitian]; ext i j; fin_cases i <;> fin_cases j <;>
-      simp [B, U4, Matrix.conjTranspose_apply] <;> ring
-  have hV : A + Complex.I • B = U4 := by
-    dsimp only [A, B]
-    rw [smul_smul, show Complex.I * -(Complex.I / 2) = (1 / 2 : ℂ) by
-      calc Complex.I * -(Complex.I / 2) = -(Complex.I * Complex.I) / 2 := by ring
-        _ = (1 / 2 : ℂ) := by rw [Complex.I_mul_I]; ring]
-    rw [smul_add, smul_sub]
-    have h1 : (1 / 2 : ℂ) • U4 + (1 / 2 : ℂ) • U4ᴴ + ((1 / 2 : ℂ) • U4 - (1 / 2 : ℂ) • U4ᴴ) =
-        ((1 / 2 : ℂ) + (1 / 2 : ℂ)) • U4 := by
-      rw [add_smul]; abel
-    rw [h1]; norm_num
-  have hbase := octic_indefinite_nilpotent_counterexample
-  dsimp only at hbase
-  have hA2 : A2 = !![(3 / 4 : ℂ), 1 / 2, 1 / 2, 1 / 2;
-                      1 / 2, 3 / 4, 1 / 2, 1 / 2;
-                      1 / 2, 1 / 2, 3 / 4, 1 / 2;
-                      1 / 2, 1 / 2, 1 / 2, 3 / 4] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [A2, A, U4, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
-  have hA4 : A4 = !![(21 / 16 : ℂ), 5 / 4, 5 / 4, 5 / 4;
-                      5 / 4, 21 / 16, 5 / 4, 5 / 4;
-                      5 / 4, 5 / 4, 21 / 16, 5 / 4;
-                      5 / 4, 5 / 4, 5 / 4, 21 / 16] := by
-    change A2 * A2 = _
-    rw [hA2]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
-  have htr : ((A4 * A4).trace).re = (1641 / 64 : ℝ) := by
-    rw [hA4]
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_four]
-    norm_num
-  refine ⟨hA, hB, hV, ?_, htr⟩
-  rw [hV]; exact hbase.1
+/-- **Theorem 2(iii) (Exact Sextic Jordan-Split Sharp Bound `c₃* = (73 - 13√13)/54`):**
+Bundles the universal all-dimension Jordan-split lower bound with exact `2 × 2` attainment. -/
+theorem sextic_jordan_exact_c3star_sharp :
+    (∀ {n : Type u} [Fintype n] [DecidableEq n] {A B : Matrix n n ℂ},
+      A.PosSemidef → B.IsHermitian →
+      let A3 := A * A * A
+      let V := A + Complex.I • B
+      ((73 - 13 * Real.sqrt 13) / 54 : ℝ) * ((A3 * A3).trace).re ≤ frobSq (V * V * V)) ∧
+    (let xstar : ℝ := (Real.sqrt 13 - 1) / 6
+     let s : ℝ := Real.sqrt xstar
+     let A : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, 0]
+     let B : Matrix (Fin 2) (Fin 2) ℂ := !![0, (s : ℂ); (s : ℂ), 0]
+     let V := A + Complex.I • B
+     let A3 := A * A * A
+     A.PosSemidef ∧ B.IsHermitian ∧
+       frobSq (V * V * V) = ((73 - 13 * Real.sqrt 13) / 54 : ℝ) * ((A3 * A3).trace).re) :=
+  ⟨fun hA hB => sextic_jordan_exact_c3star_inequality hA hB,
+   sextic_c3star_2x2_sharpness_witness⟩
 
-end IndefiniteCounterexamples
+/-- **Theorem 3(ii) (Unconditional Strict `n = 3 < n = 2` Octic Dimension Drop):**
+Bundles the unconditional all-`2 × 2` lower bound `(877/10000) Re tr(A⁸) < ‖(A + i B)⁴‖_F²`
+with the explicit `3 × 3` tridiagonal upper witness achieving `< (832/10000) Re tr(A⁸)`. -/
+theorem octic_dimension_drop_n3_lt_n2 :
+    (∀ {A B : Matrix (Fin 2) (Fin 2) ℂ},
+      A.PosSemidef → A ≠ 0 → B.IsHermitian →
+      let V := A + Complex.I • B
+      let A4 := (A * A) * (A * A)
+      (877 / 10000 : ℝ) * ((A4 * A4).trace).re < frobSq ((V * V) * (V * V))) ∧
+    (let x : ℝ := 416 / 1000
+     let y : ℝ := 73 / 1000
+     let sx : ℝ := Real.sqrt x
+     let sy : ℝ := Real.sqrt y
+     let A : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, 0]
+     let B : Matrix (Fin 3) (Fin 3) ℂ := !![0, (sx : ℂ), 0; (sx : ℂ), 0, (sy : ℂ); 0, (sy : ℂ), 0]
+     let V := A + Complex.I • B
+     let A4 := (A * A) * (A * A)
+     A.PosSemidef ∧ B.IsHermitian ∧ B.trace = 0 ∧ (A * B).trace = 0 ∧
+       frobSq ((V * V) * (V * V)) < (832 / 10000 : ℝ) * ((A4 * A4).trace).re) :=
+  ⟨fun hA hAne hB => octic_2x2_lower_bound hA hAne hB,
+   octic_3x3_matrix_upper_witness⟩
+
+end BundledComparatorTheorems
 
 /-! ## Concrete Non-Vacuity Witnesses -/
 

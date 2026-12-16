@@ -4,7 +4,7 @@ import AccretiveNCSOS.NCSOSWordAlgebra
 # Exact `ℤ[t]/(3 t⁴ + t² - 1)` Arithmetic & Rank-Revealing Schur-PSD Engine 
 
 Shared exact-algebraic `ℚ(t)` (`3 t⁴ + t² - 1 = 0`) Gram-PSD and `Sym3` orbit-collection
-engine supporting the exact all-`n` `c₃* = (73 - 13√13)/54` closure in `SexticJordanExactC3Star`.
+engine supporting the exact all-`n` `c₃* = (73 - 13√13)/54` closure in `SexticJordanC3Star`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder

@@ -1,25 +1,24 @@
 cff-version: 1.2.0
 message: "If you use this paper, Lean 4 formalization, or verification scripts, please cite it as below."
 type: software
-title: "Accretive Matrix Powers, Nilpotent Real-Part Barriers, and Jordan-Split Noncommutative Sum-of-Squares Inequalities"
+title: "Accretive Matrix Powers and Jordan-Split Noncommutative Sum-of-Squares Inequalities"
 authors:
   - family-names: "Sun"
     given-names: "Yizhe"
     email: "syzroy@gmail.com"
     orcid: "https://orcid.org/0009-0005-6505-5461"
-version: "1.0.0"
-date-released: "2026-12-08"
+version: "1.1.0"
+date-released: "2026-12-16"
 doi: "10.5281/zenodo.24947344"
 license: "MIT"
 repository-code: "https://github.com/syz51/accretive-matrix-powers-jordan-ncsos"
 url: "https://doi.org/10.5281/zenodo.24947344"
-abstract: "For an accretive matrix T = A + iB (A positive semidefinite, B Hermitian), the Fan–Hoffman inequality and direct trace expansion give ‖(A + iB)^r‖_F² ≥ Re tr(A^(2r)) at r = 1, 2, whereas for r ≥ 3 this baseline fails even for 2 × 2 matrices. We study the angle-free, dimension-free stability constants c_r^* = inf ‖(A + iB)^r‖_F² / Re tr(A^(2r)) over all finite dimensions n ≥ 1, establishing an all-order nilpotent real-part barrier, a sharp shifted quartic lower bound for semibounded A ≥ −cI, the exact 23/48 unsplit degree-6 NC-SOS ceiling via a full 13 × 13 complex dual certificate, the sharp Jordan-split sextic constant c_3^* = (73 − 13√13)/54 and tight octic bound 831/10000, a near-sharp unsplit decic bound 69/10000, and an unconditional n = 3 versus n = 2 octic dimension drop. Every numbered result is formally verified in Lean 4 from Mathlib across five independent kernels, with an independent 60-digit FLINT/SymPy companion suite."
+abstract: "For an accretive matrix T = A + iB (A positive semidefinite, B Hermitian), the Fan–Hoffman inequality and direct trace expansion give ‖(A + iB)^r‖_F² ≥ Re tr(A^(2r)) at r = 1, 2, whereas for r ≥ 3 this baseline fails even for 2 × 2 matrices. We study the angle-free, dimension-free stability constants c_r^* = inf ‖(A + iB)^r‖_F² / Re tr(A^(2r)) over all finite dimensions n ≥ 1, establishing a sharp shifted quartic lower bound for semibounded A ≥ −cI, the exact 23/48 unsplit degree-6 NC-SOS ceiling via a full 13 × 13 complex dual certificate, the sharp Jordan-split sextic constant c_3^* = (73 − 13√13)/54 and tight octic bound 831/10000, a near-sharp unsplit decic bound 69/10000, and an unconditional n = 3 versus n = 2 octic dimension drop. Every numbered result is formally verified in Lean 4 from Mathlib across five independent kernels, with an independent 60-digit FLINT/SymPy companion suite."
 keywords:
   - accretive matrices
   - noncommutative sum-of-squares
   - Jordan decomposition
   - Frobenius norm
-  - nilpotent matrices
   - semidefinite programming
   - Lean 4
   - formal verification

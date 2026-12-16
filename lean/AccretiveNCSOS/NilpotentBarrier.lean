@@ -6,14 +6,15 @@ import Mathlib.Tactic
 import AccretiveNCSOS.Defs
 
 /-!
-# All-Order Nilpotent Real-Part Barrier (Lemma 1)
+# Auxiliary Nilpotent Real-Part Barrier (Known Specialization of `r`-Block PSD Pinching — Table B)
 
-Certifies the all-order nilpotent real-part barrier:
+Formalized for completeness (excluded from `comparator.json` and headline counts):
 
-- `nilpotent_real_part_barrier`: For every finite index type `n`, every `r : ℕ`, and every
+- `nilpotent_real_part_barrier`: Specialization of textbook `r`-block PSD pinching (Bhatia,
+  *Matrix Analysis*, 1997): for every finite index type `n`, every `r : ℕ`, and every
   `U : Matrix n n ℂ` with `U ^ r = 0` and `H := 1 + U + Uᴴ ≥ 0`, we have `H ≤ r • 1` in the
   Loewner order (`((r : ℂ) • 1 - H).PosSemidef`).
-- See `NCSOSWitnesses.lean` (`nilpotent_upper_ones_sharp_all_r`) for all-`r` sharpness via the
+- See `NCSOSWitnesses.lean` (`nilpotent_upper_ones_sharp_all_r`) for all-`r` attainment via the
   strictly upper-triangular all-ones block `U_r`.
 -/
 
@@ -23,7 +24,7 @@ universe u
 
 namespace AccretiveNCSOS
 
-/-! ## Part 1: Lemma 1 — All-Order Nilpotent Real-Part Barrier (`U^r = 0 ⇒ H ≤ r I`) -/
+/-! ## Auxiliary Lemma 4 — Nilpotent Real-Part Barrier (`U^r = 0 ⇒ H ≤ r I`, Table B) -/
 
 section NilpotentBarrier
 
@@ -243,7 +244,7 @@ theorem nilpotent_real_part_barrier {n : Type u} [Fintype n] [DecidableEq n] {r 
     linarith
   exact Complex.le_def.mpr ⟨by simpa using hquad_re, by simpa using hquad_real.symm⟩
 
-/-- Concrete sharpness witness for Theorem 1 at `r = 2` and `r = 3`:
+/-- Concrete attainment witness for Lemma 4 at `r = 2` and `r = 3`:
 the `r × r` strictly upper-ones matrix `U_r` satisfies `U_r ^ r = 0`, `H_r = 1 + U_r + U_rᴴ`
 is the all-ones matrix, and `H_r *ᵥ 1 = r • 1` (attaining `λ_max(H_r) = r`). -/
 theorem nilpotent_upper_ones_sharp_r2_r3 :

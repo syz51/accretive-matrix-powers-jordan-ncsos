@@ -273,7 +273,7 @@ private lemma block_trace_sq_ge {P B : Matrix n n ℂ}
 
 /-- **5-Line Shifted Quartic Bypass — Block-Split Form:**
 Given Hermitian `A = A₊ - A₋` (`A₊ = R₊²`, `A₋ = R₋²`) supported on complementary orthogonal
-projections `P, Q = 1 - P` with `0 ≤ A₋ ≤ c Q` (`c ≥ 0`), and any Hermitian `B`,
+projections `P, Q = 1 - P` with `0 ≤ A₋ ≤ c Q` (for any `c : ℝ`), and any Hermitian `B`,
 `Re tr(A⁴) - 2 c² Re tr(A₊²) ≤ ‖(A + i B)²‖_F²`. -/
 theorem shifted_quartic_block_bypass {Rpos Rneg P B : Matrix n n ℂ} {c : ℝ}
     (hRpos : Rpos.IsHermitian) (hRneg : Rneg.IsHermitian)
@@ -536,7 +536,7 @@ theorem shifted_quartic_spectral_bypass {n : Type u} [Fintype n] [DecidableEq n]
   rw [htrD4, htrApos2, hfrob_eq] at hblock'
   exact hblock'
 
-/-- Exact sharpness witness for Theorem 2 at `c = 1/2`, `A = diag(3, -1/2)`, `B = [[0, √(3/2)], [√(3/2), 0]]`:
+/-- Exact sharpness witness for Theorem 1 at `c = 1/2`, `A = diag(3, -1/2)`, `B = [[0, √(3/2)], [√(3/2), 0]]`:
 `‖(A + i B)²‖_F² = 3⁴ + (-1/2)⁴ - 2(1/2)² 3² = 1225/16` (exact saturation, zero slack). -/
 theorem shifted_quartic_sharpness_witness :
     let A : Matrix (Fin 2) (Fin 2) ℂ := !![3, 0; 0, -(1 / 2 : ℂ)]

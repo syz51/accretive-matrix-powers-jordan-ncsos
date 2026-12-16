@@ -2,10 +2,8 @@
 """Independent 60-digit FLINT/Arb and exact SymPy verification suite.
 
 Cross-checks every numerical constant, algebraic identity, sharpness witness,
-full 13x13 complex dual pseudo-moment Gram matrix, dimension-drop benchmark,
-and indefinite nilpotent counterexample in:
-  *Accretive Matrix Powers, Nilpotent Real-Part Barriers, and Jordan-Split
-   Noncommutative Sum-of-Squares Inequalities*.
+full 13x13 complex dual pseudo-moment Gram matrix, and dimension-drop benchmark in:
+  *Accretive Matrix Powers and Jordan-Split Noncommutative Sum-of-Squares Inequalities*.
 """
 
 from __future__ import annotations
@@ -16,19 +14,9 @@ import sympy as sp
 flint.ctx.dps = 60
 
 
-def check_1_nilpotent_and_shifted_quartic() -> None:
-    print("=== Check 1: Nilpotent Real-Part Barrier & Shifted Quartic Bypass ===")
-    # 1a. Nilpotent upper-ones sharpness for r = 1..8
-    for r in range(1, 9):
-        U = sp.Matrix(r, r, lambda i, j: 1 if i < j else 0)
-        assert U**r == sp.zeros(r)
-        H = sp.eye(r) + U + U.T
-        assert H == sp.ones(r, r)
-        v = sp.ones(r, 1)
-        assert H * v == r * v
-    print("  [PASS] All-r nilpotent upper-ones sharpness verified for r = 1..8")
-
-    # 1b. Shifted quartic zero-slack sharpness (A = diag(3, -1/2), B = sqrt(3/2) sigma_x, c = 1/2)
+def check_1_shifted_quartic_and_auxiliary_nilpotent() -> None:
+    print("=== Check 1: Shifted Quartic Bypass & Auxiliary Nilpotent Attainment ===")
+    # 1a. Shifted quartic zero-slack sharpness (A = diag(3, -1/2), B = sqrt(3/2) sigma_x, c = 1/2)
     A_sq = sp.Matrix([[3, 0], [0, sp.Rational(-1, 2)]])
     B_sq = sp.Matrix([[0, sp.sqrt(sp.Rational(3, 2))], [sp.sqrt(sp.Rational(3, 2)), 0]])
     V_sq = A_sq + sp.I * B_sq
@@ -37,6 +25,16 @@ def check_1_nilpotent_and_shifted_quartic() -> None:
     assert sp.simplify(frob2 - sp.Rational(1225, 16)) == 0
     assert sp.simplify(frob2 - rhs_sq) == 0
     print(f"  [PASS] Shifted quartic zero-slack sharpness: ||V^2||_F^2 = {frob2}")
+
+    # 1b. Auxiliary Lemma 4 (Table B): nilpotent upper-ones attainment for r = 1..8
+    for r in range(1, 9):
+        U = sp.Matrix(r, r, lambda i, j: 1 if i < j else 0)
+        assert U**r == sp.zeros(r)
+        H = sp.eye(r) + U + U.T
+        assert H == sp.ones(r, r)
+        v = sp.ones(r, 1)
+        assert H * v == r * v
+    print("  [PASS] Auxiliary nilpotent upper-ones attainment verified for r = 1..8")
 
 
 def check_2_sextic_and_full_13x13_dual() -> None:
@@ -150,8 +148,8 @@ def check_2_sextic_and_full_13x13_dual() -> None:
     print(f"  [PASS] Confirmed necessity of t_{{R^3 B^2 R B^2}} = 25/144 (zeroing gives lambda_min = {min_eig_zero.str(8)} < 0)")
 
 
-def check_3_octic_decic_and_indefinite() -> None:
-    print("=== Check 3: Octic & Decic Bounds, n = 3 < 2 Separation, Indefinite Counterexamples ===")
+def check_3_octic_and_decic() -> None:
+    print("=== Check 3: Octic & Decic Bounds and n = 3 < 2 Separation ===")
     # 3a. Exact 2x2 rank-1 octic minimum c_4^*(2)
     x = sp.Symbol("x", real=True)
     p2 = 2 * x**4 + 4 * x**2 - 4 * x + 1
@@ -168,6 +166,10 @@ def check_3_octic_decic_and_indefinite() -> None:
     octic_gap_pct = (f3_w_arb - flint.arb(831) / 10000) / f3_w_arb * 100
     assert abs(octic_gap_pct - flint.arb("0.098456")) < flint.arb("1e-4")
 
+    # Verify relative lift from Remark 6 unsplit baseline 5/64 to 831/10000 (+6.368%)
+    lift_pct = (flint.arb(831) / 10000 - flint.arb(5) / 64) / (flint.arb(5) / 64) * 100
+    assert abs(lift_pct - flint.arb("6.368")) < flint.arb("1e-3")
+
     # Verify Hessian positivity at the 2x2 rank-1 stationary point (lam = 0, b1 = b2 = 0)
     lam, b1, b2, r = sp.symbols("lam b1 b2 r", real=True)
     A_g = sp.Matrix([[1, 0], [0, lam]])
@@ -180,7 +182,7 @@ def check_3_octic_decic_and_indefinite() -> None:
     assert sp.re(sp.N(H_b[0, 0], 50)) > 0 and sp.re(sp.N(H_b.det(), 50)) > 0
     print(
         f"  [PASS] Octic: c_4^*(2) = {sp.N(c4_2, 16)} > 877/10000 > 832/10000 > "
-        f"f_3(0.416,0.073) = {f3_w_arb.str(12)} > 831/10000 (gap = {octic_gap_pct.str(6)}%)"
+        f"f_3(0.416,0.073) = {f3_w_arb.str(12)} > 831/10000 (gap = {octic_gap_pct.str(6)}%, lift over 5/64 = +{lift_pct.str(5)}%)"
     )
 
     # 3c. Decic n = 3 rank-1 tridiagonal upper witness (x = 381/1000, y = 3/25) vs proved 69/10000
@@ -195,22 +197,11 @@ def check_3_octic_decic_and_indefinite() -> None:
     assert abs(decic_gap_pct - flint.arb("8.4674")) < flint.arb("1e-2")
     print(f"  [PASS] Decic n=3 upper witness: ratio = {r5_w_arb.str(12)} vs 69/10000 (gap = {decic_gap_pct.str(5)}%)")
 
-    # 3d. Indefinite nilpotent U_3 and U_4 counterexamples
-    U3 = sp.Matrix([[0, 1, 1], [0, 0, 1], [0, 0, 0]])
-    A_u3 = sp.Rational(1, 2) * (U3 + U3.T)
-    assert U3**3 == sp.zeros(3) and sp.simplify((A_u3**6).trace() - sp.Rational(33, 32)) == 0
-    U4 = sp.Matrix([[0, 1, 1, 1], [0, 0, 1, 1], [0, 0, 0, 1], [0, 0, 0, 0]])
-    A_u4 = sp.Rational(1, 2) * (U4 + U4.T)
-    assert U4**4 == sp.zeros(4) and (A_u4**4)[0, 0] == sp.Rational(21, 16)
-    tr_A8 = sp.simplify((A_u4**8).trace())
-    assert tr_A8 == sp.Rational(1641, 64)
-    print(f"  [PASS] Indefinite nilpotent counterexamples: U_3 -> Re tr(A^6) = 33/32; U_4 -> Re tr(A^8) = {tr_A8}")
-
 
 def main() -> None:
-    check_1_nilpotent_and_shifted_quartic()
+    check_1_shifted_quartic_and_auxiliary_nilpotent()
     check_2_sextic_and_full_13x13_dual()
-    check_3_octic_decic_and_indefinite()
+    check_3_octic_and_decic()
     print("\nALL FLINT/ARB (60-DIGIT) AND EXACT SYMPY CHECKS PASSED.")
 
 
